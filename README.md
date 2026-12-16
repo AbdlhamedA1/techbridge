@@ -4,8 +4,9 @@ Practical-training platform for student teams: programs, sprints, GitHub code re
 certificates and payments. This repository holds the **front end**; the back end and the UI design
 work are owned by the rest of the team.
 
-Status: **Phase 2 — the student workspace is in.** Public pages, dashboard, programs and settings
-are built against demo data; the mentor and admin workspaces come next.
+Status: **Phase 3 in progress.** Public pages, the student dashboard, programs, settings, the
+learning roadmap and the portfolio are built against demo data. The team workspace (board, backlog,
+standup, pull requests, chat) is next, then the mentor and admin workspaces.
 
 ## Structure
 
@@ -61,6 +62,8 @@ pnpm format           # Prettier
 | --- | --- | --- |
 | `/student/dashboard` | Student home (`PAGE-STU-01`) | Sprint progress, open tasks, next session, mentor notes, AI summary with sources |
 | `/student/programs` | Discovery and applications (`PAGE-STU-02`) | Track filters, search, apply dialog, applications table |
+| `/student/programs/:id/roadmap` | Learning roadmap (`PAGE-STU-03`) | Steps with done/current/upcoming, progress, next live session |
+| `/student/portfolio` | Portfolio, certificates, evaluations (`PAGE-STU-06`) | Three tabs, each with its own empty state |
 | `/student/settings` | Profile and account (`PAGE-STU-07`) | Profile, GitHub link, password change |
 | `/design` | Design system preview | Tokens and components, kept as a working reference |
 
@@ -142,7 +145,7 @@ above the content, so nothing is hidden on mobile.
 | 0 | Design system, app scaffolding — **done** |
 | 1 | Public landing, registration, login and verification (3 pages) — **UI done, waiting on the auth service** |
 | 2 | Student core: dashboard, programs, settings — **done on demo data** |
-| 3 | Student advanced: roadmap, team workspace (5 tabs), portfolio |
+| 3 | Student advanced: roadmap **done**, portfolio **done**, team workspace (5 tabs) **remaining** |
 | 4 | Mentor workspace (5 pages) |
 | 5 | Admin workspace (5 pages) |
 | 6 | Personal monitor workspace (4 pages) — last, and conditional |
