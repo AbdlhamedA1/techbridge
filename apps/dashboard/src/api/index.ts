@@ -1,6 +1,10 @@
 import {
   ApiError,
   type Application,
+  type PortfolioApi,
+  type Roadmap,
+  type RoadmapApi,
+  type StudentPortfolio,
   type Program,
   type ProgramFilters,
   type ProfileInput,
@@ -14,8 +18,10 @@ import {
   demoApplications,
   demoMeetings,
   demoNotes,
+  demoPortfolio,
   demoProfile,
   demoPrograms,
+  demoRoadmap,
   demoTasks,
 } from "./mock/data";
 import { delay, scenario } from "./mock/scenario";
@@ -138,5 +144,36 @@ export const programsApi: ProgramsApi = {
     };
     applications = [application, ...applications];
     return application;
+  },
+};
+
+export const roadmapApi: RoadmapApi = {
+  async get(programId: string): Promise<Roadmap> {
+    await delay();
+    guard();
+
+    const program = demoPrograms.find((item) => item.id === programId);
+    if (!program) {
+      throw new ApiError("That program no longer exists.", 404);
+    }
+
+    return {
+      ...demoRoadmap,
+      programId: program.id,
+      programTitle: program.title,
+      track: program.track,
+      steps: scenario() === "empty" ? [] : demoRoadmap.steps,
+    };
+  },
+};
+
+export const portfolioApi: PortfolioApi = {
+  async get(): Promise<StudentPortfolio> {
+    await delay();
+    guard();
+    if (scenario() === "empty") {
+      return { items: [], certificates: [], evaluations: [] };
+    }
+    return demoPortfolio;
   },
 };

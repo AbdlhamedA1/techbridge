@@ -112,3 +112,65 @@ export interface ProgramFilters {
   level?: ProgramLevel | "all";
   query?: string;
 }
+
+export type RoadmapStepKind = "lesson" | "live" | "task" | "review";
+export type RoadmapStepStatus = "done" | "current" | "upcoming";
+
+export interface RoadmapStep {
+  id: string;
+  title: string;
+  kind: RoadmapStepKind;
+  status: RoadmapStepStatus;
+  description: string;
+  durationMinutes: number;
+  dueAt?: string;
+}
+
+export interface Roadmap {
+  programId: string;
+  programTitle: string;
+  track: TrackSlug;
+  progressPercent: number;
+  steps: RoadmapStep[];
+  nextSession?: Meeting;
+}
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  summary: string;
+  programTitle: string;
+  repoUrl?: string;
+  tags: string[];
+  shippedAt: string;
+}
+
+export interface Certificate {
+  id: string;
+  title: string;
+  programTitle: string;
+  issuedAt: string;
+  verificationId: string;
+  status: "issued" | "pending";
+}
+
+export interface EvaluationCriterion {
+  label: string;
+  score: number;
+  outOf: number;
+}
+
+export interface Evaluation {
+  id: string;
+  reviewer: string;
+  reviewerRole: string;
+  summary: string;
+  createdAt: string;
+  criteria: EvaluationCriterion[];
+}
+
+export interface StudentPortfolio {
+  items: PortfolioItem[];
+  certificates: Certificate[];
+  evaluations: Evaluation[];
+}

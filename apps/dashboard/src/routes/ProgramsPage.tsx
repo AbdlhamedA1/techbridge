@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import {
   Badge,
   Button,
+  ButtonLink,
   Card,
   CardMeta,
   CardTitle,
@@ -207,6 +208,15 @@ export function ProgramsPage() {
                         </div>
                       </dl>
                       <div className="tb-row tb-mt-auto">
+                        {already ? (
+                          <ButtonLink
+                            variant="secondary"
+                            size="sm"
+                            href={"/student/programs/" + program.id + "/roadmap"}
+                          >
+                            Open roadmap
+                          </ButtonLink>
+                        ) : null}
                         {already ? (
                           <Badge tone="success" dot>
                             Applied

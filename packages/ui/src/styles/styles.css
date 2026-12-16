@@ -432,6 +432,11 @@ a {
   box-shadow: var(--tb-shadow-md);
 }
 
+/* A badge inside a card keeps its own width instead of stretching. */
+.tb-card > .tb-badge {
+  align-self: flex-start;
+}
+
 .tb-card__title {
   font-size: var(--tb-text-lg);
   font-weight: var(--tb-weight-semibold);

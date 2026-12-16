@@ -1,4 +1,13 @@
-import type { Application, Meeting, MentorNote, Program, StudentProfile, Task } from "@techbridge/core";
+import type {
+  Application,
+  Meeting,
+  MentorNote,
+  Program,
+  Roadmap,
+  StudentPortfolio,
+  StudentProfile,
+  Task,
+} from "@techbridge/core";
 
 export const demoProfile: StudentProfile = {
   firstName: "Nour",
@@ -193,3 +202,138 @@ export const demoApplications: Application[] = [
     submittedAt: "2026-12-15T09:30:00.000Z",
   },
 ];
+
+export const demoRoadmap: Roadmap = {
+  programId: "P-FE-01",
+  programTitle: "Frontend Foundations",
+  track: "frontend",
+  progressPercent: 45,
+  steps: [
+    {
+      id: "R-01",
+      title: "Foundations: HTML semantics and CSS layout",
+      kind: "lesson",
+      status: "done",
+      description: "Semantic structure, the box model, flexbox and grid. Ends with a static page review.",
+      durationMinutes: 180,
+    },
+    {
+      id: "R-02",
+      title: "TypeScript for interface work",
+      kind: "lesson",
+      status: "done",
+      description: "Types, generics and narrowing applied to component props and API responses.",
+      durationMinutes: 240,
+    },
+    {
+      id: "R-03",
+      title: "Design systems and tokens",
+      kind: "task",
+      status: "done",
+      description: "Ship a small token set and three components on top of it.",
+      durationMinutes: 300,
+      dueAt: "2026-12-14T18:00:00.000Z",
+    },
+    {
+      id: "R-04",
+      title: "Live session: reviewing a design system",
+      kind: "live",
+      status: "current",
+      description: "Bring your token set. We review spacing, contrast and naming together.",
+      durationMinutes: 90,
+      dueAt: "2026-12-18T16:00:00.000Z",
+    },
+    {
+      id: "R-05",
+      title: "Data fetching and loading states",
+      kind: "lesson",
+      status: "current",
+      description: "Loading, empty, error and success: the four states every screen owes its user.",
+      durationMinutes: 200,
+    },
+    {
+      id: "R-06",
+      title: "Sprint 04: booking flow",
+      kind: "task",
+      status: "current",
+      description: "Team project on a real client brief, reviewed through pull requests.",
+      durationMinutes: 600,
+      dueAt: "2026-12-21T18:00:00.000Z",
+    },
+    {
+      id: "R-07",
+      title: "Accessibility review",
+      kind: "review",
+      status: "upcoming",
+      description: "Keyboard paths, focus order and contrast, reviewed by a mentor.",
+      durationMinutes: 120,
+      dueAt: "2026-12-24T18:00:00.000Z",
+    },
+    {
+      id: "R-08",
+      title: "Final project and evaluation",
+      kind: "review",
+      status: "upcoming",
+      description: "Ship the feature, present it, and receive the written evaluation.",
+      durationMinutes: 480,
+      dueAt: "2027-01-08T18:00:00.000Z",
+    },
+  ],
+  nextSession: {
+    id: "M-04",
+    title: "Live session: reviewing a design system",
+    kind: "review",
+    startsAt: "2026-12-18T16:00:00.000Z",
+    durationMinutes: 90,
+    joinUrl: "https://meet.google.com/techbridge-live",
+  },
+};
+
+export const demoPortfolio: StudentPortfolio = {
+  items: [
+    {
+      id: "PF-01",
+      title: "Clinic booking flow",
+      summary:
+        "Patient-facing booking with slot selection, reschedule and cancel. Built in a four-person team over two sprints.",
+      programTitle: "Frontend Foundations",
+      repoUrl: "https://github.com/nour-h/clinic-booking",
+      tags: ["React", "TypeScript", "Accessibility"],
+      shippedAt: "2026-12-16T18:00:00.000Z",
+    },
+    {
+      id: "PF-02",
+      title: "Design token package",
+      summary:
+        "A token layer with colour, spacing and type scales, consumed by three components and reviewed by a mentor.",
+      programTitle: "Frontend Foundations",
+      tags: ["Design systems", "CSS"],
+      shippedAt: "2026-12-12T18:00:00.000Z",
+    },
+  ],
+  certificates: [
+    {
+      id: "C-01",
+      title: "Frontend Foundations",
+      programTitle: "Frontend Foundations",
+      issuedAt: "2027-01-15T10:00:00.000Z",
+      verificationId: "TB-FE-2027-0148",
+      status: "pending",
+    },
+  ],
+  evaluations: [
+    {
+      id: "E-01",
+      reviewer: "Mariam Adel",
+      reviewerRole: "Mentor",
+      summary:
+        "Steady, careful work. Reads the acceptance criteria before writing code and asks for review early rather than at the end of the sprint.",
+      createdAt: "2026-12-16T19:30:00.000Z",
+      criteria: [
+        { label: "Code quality", score: 4, outOf: 5 },
+        { label: "Collaboration", score: 5, outOf: 5 },
+        { label: "Delivery", score: 4, outOf: 5 },
+      ],
+    },
+  ],
+};

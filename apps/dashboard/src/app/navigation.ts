@@ -20,7 +20,7 @@ export const studentNavigation: readonly NavSection[] = [
       { label: "Dashboard", to: "/student/dashboard", icon: "grid" },
       { label: "Programs", to: "/student/programs", icon: "book" },
       { label: "Team workspace", to: "/student/workspace", icon: "layout", soon: true },
-      { label: "Portfolio", to: "/student/portfolio", icon: "box", soon: true },
+      { label: "Portfolio", to: "/student/portfolio", icon: "box" },
     ],
   },
   {

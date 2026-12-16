@@ -87,6 +87,31 @@ try {
   await page.waitForTimeout(600);
   check("profile saves", (await page.getByText("Profile saved.").count()) === 1);
 
+  // roadmap
+  await page.goto(`${base}/student/programs/P-FE-01/roadmap`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(700);
+  check("roadmap renders every step", (await page.locator(".dash-step").count()) === 8);
+  check("roadmap marks the current step", (await page.locator('[aria-current="step"]').count()) === 1);
+
+  // portfolio tabs
+  await page.goto(`${base}/student/portfolio`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(700);
+  check("portfolio lists shipped work", (await page.locator(".tb-grid--2 .tb-card").count()) === 2);
+  await page.getByRole("tab", { name: "Certificates" }).click();
+  await page.waitForTimeout(200);
+  check("certificates tab shows the verification id", (await page.locator(".tb-table tbody tr").count()) === 1);
+  await page.getByRole("tab", { name: "Evaluations" }).click();
+  await page.waitForTimeout(200);
+  check("evaluations tab shows the criteria", (await page.locator(".dash-scores").count()) === 1);
+
+  // roadmap and portfolio empty states
+  await page.goto(`${base}/student/portfolio?state=empty`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(700);
+  check(
+    "portfolio empty state is informative",
+    (await page.getByText("Nothing in your portfolio yet").count()) === 1,
+  );
+
   check("no failed requests", badResponses.length === 0, badResponses.slice(0, 3).join(" | "));
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
 } finally {

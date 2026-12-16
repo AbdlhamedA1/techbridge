@@ -322,3 +322,76 @@
     display: none;
   }
 }
+
+/* Roadmap stepper */
+.dash-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-space-4);
+  margin: var(--tb-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-step {
+  display: flex;
+  gap: var(--tb-space-3);
+  padding-block-end: var(--tb-space-4);
+  border-block-end: 1px solid var(--tb-line);
+}
+
+.dash-step:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.dash-step__marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block-start: 0.15rem;
+  border: 1px solid var(--tb-line-strong);
+  border-radius: var(--tb-radius-pill);
+  background: var(--tb-surface);
+  color: var(--tb-white);
+}
+
+.dash-step--done .dash-step__marker {
+  border-color: var(--tb-success);
+  background: var(--tb-success);
+}
+
+.dash-step--current .dash-step__marker {
+  border-color: var(--tb-ink-900);
+  background: var(--tb-ink-900);
+}
+
+.dash-step__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-space-1);
+  min-width: 0;
+}
+
+.dash-step__title {
+  font-size: var(--tb-text-sm);
+  font-weight: var(--tb-weight-medium);
+}
+
+.dash-step--upcoming .dash-step__title {
+  color: var(--tb-text-secondary);
+}
+
+.dash-step__text {
+  color: var(--tb-text-muted);
+  font-size: var(--tb-text-xs);
+}
+
+.dash-scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-space-3);
+  margin-block-start: var(--tb-space-2);
+}

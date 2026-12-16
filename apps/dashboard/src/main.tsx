@@ -10,7 +10,9 @@ import "./styles/app.css";
 import { DashboardLayout } from "./app/DashboardLayout";
 import { DashboardPage } from "./routes/DashboardPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
+import { PortfolioPage } from "./routes/PortfolioPage";
 import { ProgramsPage } from "./routes/ProgramsPage";
+import { RoadmapPage } from "./routes/RoadmapPage";
 import { SettingsPage } from "./routes/SettingsPage";
 import { DesignSystemPage } from "./routes/DesignSystemPage";
 
@@ -25,6 +27,8 @@ createRoot(container).render(
         <Route element={<DashboardLayout />}>
           <Route path="/student/dashboard" element={<DashboardPage />} />
           <Route path="/student/programs" element={<ProgramsPage />} />
+          <Route path="/student/programs/:programId/roadmap" element={<RoadmapPage />} />
+          <Route path="/student/portfolio" element={<PortfolioPage />} />
           <Route path="/student/settings" element={<SettingsPage />} />
           <Route path="/design" element={<DesignSystemPage />} />
           <Route path="*" element={<NotFoundPage />} />

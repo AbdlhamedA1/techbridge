@@ -2,7 +2,9 @@ import type {
   Application,
   Program,
   ProgramFilters,
+  Roadmap,
   StudentOverview,
+  StudentPortfolio,
   StudentProfile,
 } from "./domain";
 
@@ -65,4 +67,12 @@ export interface StudentApi {
   linkGithub(username: string): Promise<StudentProfile>;
   unlinkGithub(): Promise<StudentProfile>;
   changePassword(input: PasswordInput): Promise<void>;
+}
+
+export interface RoadmapApi {
+  get(programId: string): Promise<Roadmap>;
+}
+
+export interface PortfolioApi {
+  get(): Promise<StudentPortfolio>;
 }
