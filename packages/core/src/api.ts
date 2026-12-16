@@ -1,12 +1,13 @@
-/**
- * The contract the auth UI talks to. The backend team implements this interface;
- * nothing in the UI changes when the stub is replaced by real HTTP calls.
- */
-
-export type Role = "student" | "mentor" | "monitor";
+import type {
+  Application,
+  Program,
+  ProgramFilters,
+  StudentOverview,
+  StudentProfile,
+} from "./domain";
 
 export interface RegisterInput {
-  role: Role;
+  role: "student" | "mentor" | "monitor";
   firstName: string;
   lastName: string;
   email: string;
@@ -39,4 +40,29 @@ export interface AuthApi {
   login(input: LoginInput): Promise<LoginResult>;
   resendVerification(email: string): Promise<void>;
   verifyEmail(token: string): Promise<VerificationOutcome>;
+}
+
+export interface ProgramsApi {
+  list(filters: ProgramFilters): Promise<Program[]>;
+  myApplications(): Promise<Application[]>;
+  apply(programId: string): Promise<Application>;
+}
+
+export interface ProfileInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+}
+
+export interface PasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface StudentApi {
+  overview(): Promise<StudentOverview>;
+  updateProfile(input: ProfileInput): Promise<StudentProfile>;
+  linkGithub(username: string): Promise<StudentProfile>;
+  unlinkGithub(): Promise<StudentProfile>;
+  changePassword(input: PasswordInput): Promise<void>;
 }

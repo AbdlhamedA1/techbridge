@@ -59,7 +59,7 @@ const components = [
   { name: "PageHeader", purpose: "Eyebrow, title, description, actions", status: "shipped" },
 ];
 
-export function App() {
+export function DesignSystemPage() {
   return (
     <AppShell
       sidebar={

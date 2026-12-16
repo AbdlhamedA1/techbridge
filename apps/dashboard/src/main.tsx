@@ -1,17 +1,35 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import "@fontsource-variable/inter";
 import "@techbridge/ui/tokens.css";
 import "@techbridge/ui/styles.css";
+import "./styles/app.css";
 
-import { App } from "./App";
+import { DashboardLayout } from "./app/DashboardLayout";
+import { DashboardPage } from "./routes/DashboardPage";
+import { NotFoundPage } from "./routes/NotFoundPage";
+import { ProgramsPage } from "./routes/ProgramsPage";
+import { SettingsPage } from "./routes/SettingsPage";
+import { DesignSystemPage } from "./routes/DesignSystemPage";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Root container #root not found");
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
+        <Route element={<DashboardLayout />}>
+          <Route path="/student/dashboard" element={<DashboardPage />} />
+          <Route path="/student/programs" element={<ProgramsPage />} />
+          <Route path="/student/settings" element={<SettingsPage />} />
+          <Route path="/design" element={<DesignSystemPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   </StrictMode>,
 );

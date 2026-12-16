@@ -1,5 +1,5 @@
 /**
- * Pure validation rules, shared by every auth form.
+ * Pure validation rules shared by both apps.
  * No React, no side effects: the same functions can run on the server later.
  */
 
@@ -96,6 +96,45 @@ export function validateRegistration(
   }
   if (role !== "student" && !fields.cvFileName) {
     errors.cvFileName = "Upload your CV so an admin can review your application.";
+  }
+
+  return errors;
+}
+
+export interface ProfileFields {
+  firstName: string;
+  lastName: string;
+  phone: string;
+}
+
+export function validateProfile(fields: ProfileFields): FieldErrors<ProfileFields> {
+  const errors: FieldErrors<ProfileFields> = {};
+
+  if (!isName(fields.firstName)) errors.firstName = "Enter your first name.";
+  if (!isName(fields.lastName)) errors.lastName = "Enter your last name.";
+  if (!isPhone(fields.phone)) errors.phone = "Enter a valid phone number.";
+
+  return errors;
+}
+
+export interface PasswordChangeFields {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export function validatePasswordChange(
+  fields: PasswordChangeFields,
+): FieldErrors<PasswordChangeFields> {
+  const errors: FieldErrors<PasswordChangeFields> = {};
+
+  if (!fields.currentPassword) errors.currentPassword = "Enter your current password.";
+
+  const problem = passwordProblem(fields.newPassword);
+  if (problem) errors.newPassword = problem;
+
+  if (fields.confirmPassword !== fields.newPassword) {
+    errors.confirmPassword = "Passwords do not match.";
   }
 
   return errors;

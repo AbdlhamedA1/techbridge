@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Icon, Input } from "@techbridge/ui";
 
 import { authApi, ServiceNotConnectedError } from "../../lib/api/auth";
-import { isEmail } from "../../lib/validation";
+import { isEmail } from "@techbridge/core";
 
 /** Resend the verification email for an address the visitor already owns. */
 export function ResendVerification() {

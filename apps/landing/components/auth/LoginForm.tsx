@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button, Icon, Input } from "@techbridge/ui";
 
 import { authApi, ServiceNotConnectedError } from "../../lib/api/auth";
-import { hasErrors, validateLogin, type FieldErrors } from "../../lib/validation";
+import { hasErrors, validateLogin, type FieldErrors } from "@techbridge/core";
 
 export type LoginNotice = "verified" | "expired" | "pending" | "unverified";
 

@@ -5,14 +5,14 @@ import { Badge, Button, Icon, Input } from "@techbridge/ui";
 
 import { tracks } from "../../content/tracks";
 import { authApi, ServiceNotConnectedError } from "../../lib/api/auth";
-import type { RegisterResult } from "../../lib/api/types";
+import type { RegisterResult } from "@techbridge/core";
 import {
   hasErrors,
   validateRegistration,
   type FieldErrors,
   type RegistrationFields,
   type RegistrationRole,
-} from "../../lib/validation";
+} from "@techbridge/core";
 import { CvUpload } from "./CvUpload";
 
 const roles: ReadonlyArray<{ value: RegistrationRole; label: string; hint: string }> = [

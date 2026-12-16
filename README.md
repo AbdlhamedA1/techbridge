@@ -4,8 +4,8 @@ Practical-training platform for student teams: programs, sprints, GitHub code re
 certificates and payments. This repository holds the **front end**; the back end and the UI design
 work are owned by the rest of the team.
 
-Status: **Phase 1 — public landing page plus registration, login and email verification.**
-Workspace pages (student, mentor, admin) come next.
+Status: **Phase 2 — the student workspace is in.** Public pages, dashboard, programs and settings
+are built against demo data; the mentor and admin workspaces come next.
 
 ## Structure
 
@@ -20,8 +20,13 @@ techbridge/
 │   │   └── lib/                validation rules and the auth API contract
 │   └── dashboard/    React 19 + Vite 8 — everything behind sign-in
 └── packages/
-    └── ui/           @techbridge/ui — tokens and base components
+    ├── ui/           @techbridge/ui — tokens and base components
+    └── core/         @techbridge/core — domain types, API contracts, validation
 ```
+
+`@techbridge/core` exists so the two apps never duplicate a rule or a type: the domain model
+(`Program`, `Task`, `Meeting`, `Application`, `StudentOverview`), every API contract (`AuthApi`,
+`ProgramsApi`, `StudentApi`) and all validation live there once.
 
 Why two apps: the landing page has to be crawlable, so it is Next.js with server rendering and real
 metadata. The dashboard is entirely behind authentication, so it does not need SEO and runs as a
@@ -50,7 +55,20 @@ pnpm format           # Prettier
 | `/login` | Sign in and status (`PAGE-AUTH-02`) | Handles verified, expired, pending and unverified states |
 | `/verify-email` | Verification landing | Resend flow, expired and invalid states |
 
-Everything else will live in `apps/dashboard` behind sign-in.
+### Student workspace (`apps/dashboard`)
+
+| Route | Page | Notes |
+| --- | --- | --- |
+| `/student/dashboard` | Student home (`PAGE-STU-01`) | Sprint progress, open tasks, next session, mentor notes, AI summary with sources |
+| `/student/programs` | Discovery and applications (`PAGE-STU-02`) | Track filters, search, apply dialog, applications table |
+| `/student/settings` | Profile and account (`PAGE-STU-07`) | Profile, GitHub link, password change |
+| `/design` | Design system preview | Tokens and components, kept as a working reference |
+
+Every screen renders the four reliability states from the PRD: a loading skeleton, an informative
+empty state, a recoverable error with retry, and success. The data layer is the shared contract from
+`@techbridge/core` with demo implementations in `apps/dashboard/src/api`; the UI labels them as demo
+data in the top bar. Add `?state=empty` or `?state=error` to any workspace route to review those
+states.
 
 ### How the auth forms are wired
 
@@ -67,8 +85,10 @@ component tree, so a second language is a swap and not a rewrite.
 
 ```bash
 pnpm build
-pnpm --filter @techbridge/landing start &
-pnpm smoke            # node scripts/smoke.mjs http://localhost:3000
+pnpm --filter @techbridge/landing start &            # :3000
+(cd apps/dashboard && npx vite preview --bypass-lock --port 4174 &)
+pnpm smoke                                          # landing + auth, 17 checks
+pnpm smoke:dashboard                                # student workspace, 17 checks
 ```
 
 It drives the real pages with the Chrome already installed (via `playwright-core`, no browser
@@ -121,7 +141,7 @@ above the content, so nothing is hidden on mobile.
 | --- | --- |
 | 0 | Design system, app scaffolding — **done** |
 | 1 | Public landing, registration, login and verification (3 pages) — **UI done, waiting on the auth service** |
-| 2 | Student core: dashboard, programs, settings |
+| 2 | Student core: dashboard, programs, settings — **done on demo data** |
 | 3 | Student advanced: roadmap, team workspace (5 tabs), portfolio |
 | 4 | Mentor workspace (5 pages) |
 | 5 | Admin workspace (5 pages) |
@@ -131,6 +151,10 @@ The PRD marks 19 of its 24 pages `AWAITING CONFIRMATION`; those decisions need t
 pages they touch are built.
 
 Open decisions carried into the next phase:
+
+- **Demo data.** The workspace reads from typed in-memory fixtures in
+  `apps/dashboard/src/api/mock`. They are labelled in the UI; replacing them with the real services is
+  implementing `ProgramsApi` and `StudentApi` from `@techbridge/core`.
 
 - **Bilingual UI (`DEC-021`, provisional).** The public pages ship in English only. Copy is isolated
   so Arabic and RTL can be added without touching components; the RTL foundation is already in the

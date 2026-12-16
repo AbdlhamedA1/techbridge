@@ -53,16 +53,44 @@ export interface SidebarItemProps {
   href?: string;
   active?: boolean;
   onSelect?: () => void;
+  /**
+   * Let a router own the element: return your own link with these classes so
+   * client-side navigation keeps the design system's look.
+   */
+  renderAs?: (props: {
+    className: string;
+    children: ReactNode;
+    "aria-current": "page" | undefined;
+  }) => ReactNode;
   children: ReactNode;
 }
 
-export function SidebarItem({ icon, href, active = false, onSelect, children }: SidebarItemProps) {
+export function SidebarItem({
+  icon,
+  href,
+  active = false,
+  onSelect,
+  renderAs,
+  children,
+}: SidebarItemProps) {
   const content = (
     <>
       {icon ? <span className="tb-sidebar__item-icon">{icon}</span> : null}
       <span>{children}</span>
     </>
   );
+
+  if (renderAs) {
+    return (
+      <>
+        {renderAs({
+          className: "tb-sidebar__item",
+          children: content,
+          "aria-current": active ? "page" : undefined,
+        })}
+      </>
+    );
+  }
 
   if (href) {
     return (

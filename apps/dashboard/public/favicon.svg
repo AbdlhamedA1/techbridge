@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TechBridge">
+  <rect width="64" height="64" rx="32" fill="#111110" />
+  <text x="32" y="41" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#f8f4eb">TB</text>
+</svg>
