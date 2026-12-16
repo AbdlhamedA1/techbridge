@@ -1,0 +1,30 @@
+{
+  "name": "techbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TechBridge \u2014 practical training platform for students. Monorepo: Next.js landing, React dashboard, shared design system.",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:landing": "pnpm --filter @techbridge/landing dev",
+    "dev:dashboard": "pnpm --filter @techbridge/dashboard dev",
+    "build": "pnpm --filter @techbridge/landing build && pnpm --filter @techbridge/dashboard build",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
