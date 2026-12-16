@@ -4,14 +4,20 @@ Practical-training platform for student teams: programs, sprints, GitHub code re
 certificates and payments. This repository holds the **front end**; the back end and the UI design
 work are owned by the rest of the team.
 
-Status: **Phase 0 — design system and app scaffolding.** No product pages yet.
+Status: **Phase 1 — public landing page plus registration, login and email verification.**
+Workspace pages (student, mentor, admin) come next.
 
 ## Structure
 
 ```
 techbridge/
 ├── apps/
-│   ├── landing/      Next.js 16 (App Router) — public, SEO surface
+│   ├── landing/      Next.js 16 (App Router) — public pages, SEO surface
+│   │   ├── app/(marketing)/    landing page
+│   │   ├── app/(auth)/         register, login, verify-email
+│   │   ├── components/         marketing + auth components
+│   │   ├── content/            all public copy and track data
+│   │   └── lib/                validation rules and the auth API contract
 │   └── dashboard/    React 19 + Vite 8 — everything behind sign-in
 └── packages/
     └── ui/           @techbridge/ui — tokens and base components
@@ -31,8 +37,43 @@ pnpm dev:landing      # one at a time
 pnpm dev:dashboard
 pnpm build            # production build of both apps
 pnpm typecheck        # TypeScript across the workspace
+pnpm lint             # ESLint (flat config)
 pnpm format           # Prettier
 ```
+
+## Public routes
+
+| Route | Page | Notes |
+| --- | --- | --- |
+| `/` | Landing and track showcase (`PAGE-PUB-01`) | Server-rendered, indexable, JSON-LD, sitemap and robots |
+| `/register` | Registration and role onboarding (`PAGE-AUTH-01`) | Client form: role tabs, track picker, CV upload |
+| `/login` | Sign in and status (`PAGE-AUTH-02`) | Handles verified, expired, pending and unverified states |
+| `/verify-email` | Verification landing | Resend flow, expired and invalid states |
+
+Everything else will live in `apps/dashboard` behind sign-in.
+
+### How the auth forms are wired
+
+The UI talks to one interface, `AuthApi` (`apps/landing/lib/api/types.ts`). Today the only
+implementation is a stub that fails loudly with a typed `ServiceNotConnectedError`, so the screens
+show an honest "service not connected" notice instead of faking success. When the backend lands,
+implement that interface and swap the export in `lib/api/auth.ts`: no component changes.
+
+Validation is pure TypeScript in `apps/landing/lib/validation.ts`, shared by every form and usable
+on the server later. Copy lives in `content/` and in the page components, never inline in a
+component tree, so a second language is a swap and not a rewrite.
+
+### Browser smoke test
+
+```bash
+pnpm build
+pnpm --filter @techbridge/landing start &
+pnpm smoke            # node scripts/smoke.mjs http://localhost:3000
+```
+
+It drives the real pages with the Chrome already installed (via `playwright-core`, no browser
+download) and checks rendering, the video dialog, form validation, the API seam, one `h1` per page,
+labelled fields, failed requests and console errors.
 
 ## Design system (`packages/ui`)
 
@@ -79,7 +120,7 @@ above the content, so nothing is hidden on mobile.
 | Phase | Scope |
 | --- | --- |
 | 0 | Design system, app scaffolding — **done** |
-| 1 | Public landing, registration, login and verification (3 pages) |
+| 1 | Public landing, registration, login and verification (3 pages) — **UI done, waiting on the auth service** |
 | 2 | Student core: dashboard, programs, settings |
 | 3 | Student advanced: roadmap, team workspace (5 tabs), portfolio |
 | 4 | Mentor workspace (5 pages) |
@@ -88,6 +129,16 @@ above the content, so nothing is hidden on mobile.
 
 The PRD marks 19 of its 24 pages `AWAITING CONFIRMATION`; those decisions need to close before the
 pages they touch are built.
+
+Open decisions carried into the next phase:
+
+- **Bilingual UI (`DEC-021`, provisional).** The public pages ship in English only. Copy is isolated
+  so Arabic and RTL can be added without touching components; the RTL foundation is already in the
+  design system.
+- **Password reset** is `PROPOSED` in the PRD and is not built.
+- **Intro videos** render as cards with an honest "publishing soon" player until the marketing team
+  provides files.
+- **Email verification** and **CV review** need the identity service and object storage.
 
 ## Conventions
 

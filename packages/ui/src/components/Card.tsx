@@ -37,10 +37,10 @@ export function Card({
   );
 }
 
-export function CardTitle({ children }: { children: ReactNode }) {
-  return <h3 className="tb-card__title">{children}</h3>;
+export function CardTitle({ children, className }: { children: ReactNode; className?: string }) {
+  return <h3 className={cx("tb-card__title", className)}>{children}</h3>;
 }
 
-export function CardMeta({ children }: { children: ReactNode }) {
-  return <p className="tb-card__meta">{children}</p>;
+export function CardMeta({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cx("tb-card__meta", className)}>{children}</p>;
 }

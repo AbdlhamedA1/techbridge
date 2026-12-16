@@ -6,17 +6,21 @@ import "@techbridge/ui/tokens.css";
 import "@techbridge/ui/styles.css";
 import "./globals.css";
 
+import { organizationJsonLd, siteUrl } from "../lib/seo";
+
 /**
- * SEO lives here. The landing app is the only public surface, so it owns the
- * crawlable metadata; the dashboard ships `noindex`.
+ * The landing app is the only public surface, so it owns the crawlable metadata.
+ * Workspace routes (student/mentor/admin) live in the dashboard app, which ships
+ * `noindex`.
  */
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "TechBridge — practical training for student teams",
     template: "%s · TechBridge",
   },
   description:
-    "TechBridge gives student teams a real project workflow: sprints, GitHub reviews, mentors and certificates, in one place.",
+    "TechBridge gives student teams a real project workflow: sprints, GitHub reviews, mentors and verifiable certificates, in one place.",
   applicationName: "TechBridge",
   robots: { index: true, follow: true },
   openGraph: {
@@ -25,6 +29,7 @@ export const metadata: Metadata = {
     title: "TechBridge — practical training for student teams",
     description:
       "Real sprints, GitHub code review, mentor feedback and verifiable certificates for student teams.",
+    url: siteUrl,
   },
   twitter: {
     card: "summary",
@@ -43,7 +48,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr">
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          // Static, build-time content. No user input reaches this string.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+      </body>
     </html>
   );
 }

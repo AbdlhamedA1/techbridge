@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "on-dark";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "ghost-on-dark" | "on-dark";
 export type ButtonSize = "sm" | "md" | "lg";
 
 interface SharedProps {

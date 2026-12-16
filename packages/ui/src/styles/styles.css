@@ -323,6 +323,18 @@ a {
   --_fg: var(--tb-ink-900);
 }
 
+/* Ghost button on a dark panel: light label, subtle border. */
+.tb-btn--ghost-on-dark {
+  --_bg: transparent;
+  --_fg: var(--tb-cream-50);
+  --_border: var(--tb-line-on-dark);
+}
+
+.tb-btn--ghost-on-dark:hover {
+  background: rgba(255, 255, 255, 0.08);
+  filter: none;
+}
+
 .tb-btn--sm {
   min-height: 1.875rem;
   padding: var(--tb-space-1) var(--tb-space-4);
@@ -428,7 +440,7 @@ a {
 
 .tb-card__meta {
   color: currentColor;
-  opacity: 0.72;
+  opacity: 0.8;
   font-size: var(--tb-text-xs);
 }
 

@@ -22,6 +22,7 @@ export type IconName =
   | "arrowUpRight"
   | "chevronRight"
   | "chevronDown"
+  | "play"
   | "palette"
   | "type"
   | "table"
@@ -107,6 +108,7 @@ const paths: Record<IconName, ReactNode> = {
   arrowUpRight: <path d="M7 17L17 7M8 7h9v9" />,
   chevronRight: <path d="M9 5l7 7-7 7" />,
   chevronDown: <path d="M5 9l7 7 7-7" />,
+  play: <path d="M8 5.5v13l11-6.5z" />,
   palette: (
     <>
       <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.6-1.6-1.7-1.6-3 0-1 .8-1.7 1.9-1.7H16a5 5 0 0 0 5-5C21 6 17 3 12 3z" />
