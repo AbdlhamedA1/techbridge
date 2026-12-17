@@ -17,10 +17,25 @@ import {
   type StudentProfile,
   type ProgramsApi,
   type TeamApi,
+  type MentorApi,
+  type MentorDashboard,
+  type MentorStudent,
+  type MentorTasksView,
+  type StudentEvaluationInput,
+  type StudentEvaluationResult,
   type TeamWorkspace,
   type WorkItem,
+  countByColumn,
 } from "@techbridge/core";
 
+import {
+  demoMentorActivity,
+  demoMentorStudents,
+  demoMentorTasks,
+  demoReviewQueue,
+  demoVelocity,
+  teamsWithCounts,
+} from "./mock/mentor";
 import { demoTeam } from "./mock/team";
 import {
   demoApplications,
@@ -369,5 +384,129 @@ export const teamApi: TeamApi = {
 
     team.chat = [...team.chat, message];
     return clone(message);
+  },
+};
+
+/* ------------------------------------------------------------------ mentor */
+
+let mentorStudents: MentorStudent[] = demoMentorStudents.map((student) => ({ ...student }));
+
+/**
+ * The mentor dashboard in one call, the way the real aggregation service will
+ * answer: the stat cards are counted from the rows below them, never typed in
+ * twice, so a number can never disagree with the board.
+ */
+function buildMentorDashboard(): MentorDashboard {
+  const tasks = scenario() === "empty" ? [] : demoMentorTasks;
+  const teams = scenario() === "empty" ? [] : teamsWithCounts(tasks);
+  const reviewQueue = scenario() === "empty" ? [] : demoReviewQueue;
+  const students = scenario() === "empty" ? [] : mentorStudents;
+
+  const done = tasks.filter((task) => task.column === "done").length;
+  const waitingOverADay = reviewQueue.filter(
+    (item) => Date.now() - new Date(item.waitingSince).getTime() > 86_400_000,
+  ).length;
+  const toEvaluate = students.filter((student) => student.evaluation !== "signed_off").length;
+  const signedOff = students.length - toEvaluate;
+
+  return {
+    mentor: { firstName: "Youssef", lastName: "Kamal", title: "Frontend mentor" },
+    stats: [
+      {
+        id: "teams",
+        label: "Teams supervised",
+        value: String(teams.length),
+        delta: "3 tracks",
+        direction: "flat",
+        footnote: "Sprint 04 across the programme",
+        tone: "lilac",
+      },
+      {
+        id: "completed",
+        label: "Tasks completed",
+        value: String(done),
+        delta: "+6 vs Sprint 03",
+        direction: "up",
+        footnote: "All teams, this sprint",
+        tone: "blue",
+      },
+      {
+        id: "review",
+        label: "Awaiting your review",
+        value: String(reviewQueue.length),
+        delta: `${waitingOverADay} over a day old`,
+        direction: waitingOverADay > 0 ? "down" : "flat",
+        footnote: "Pull requests, deliverables and blockers",
+        tone: "yellow",
+      },
+      {
+        id: "evaluation",
+        label: "Students to evaluate",
+        value: String(toEvaluate),
+        delta: `${signedOff} signed off`,
+        direction: "flat",
+        footnote: "Sprint close in 8 days",
+        tone: "pink",
+      },
+    ],
+    velocity: demoVelocity,
+    statusBreakdown: countByColumn(tasks),
+    teams,
+    students,
+    tasks,
+    activity: scenario() === "empty" ? [] : demoMentorActivity,
+    reviewQueue,
+  };
+}
+
+export const mentorApi: MentorApi = {
+  async dashboard(): Promise<MentorDashboard> {
+    await delay();
+    guard();
+    return buildMentorDashboard();
+  },
+
+  async tasks(input): Promise<MentorTasksView> {
+    await delay();
+    guard();
+
+    const dashboard = buildMentorDashboard();
+    const tasks = input?.teamId
+      ? dashboard.tasks.filter((task) => task.teamId === input.teamId)
+      : dashboard.tasks;
+
+    return {
+      teams: dashboard.teams,
+      tasks,
+      statusBreakdown: countByColumn(tasks),
+    };
+  },
+
+  async evaluateStudent(input: StudentEvaluationInput): Promise<StudentEvaluationResult> {
+    await delay(300);
+    guard();
+
+    const student = mentorStudents.find((item) => item.id === input.studentId);
+    if (!student) throw new ApiError("That student is not in a team you supervise.", 404);
+
+    const total = input.criteria.reduce((sum, criterion) => sum + criterion.score, 0);
+    const score = total / Math.max(input.criteria.length, 1);
+    const signedOffAt = new Date().toISOString();
+
+    // A signed-off evaluation is the mentor's own record: keep it, and stop the
+    // student showing up as outstanding work.
+    mentorStudents = mentorStudents.map((item) =>
+      item.id === input.studentId
+        ? { ...item, evaluation: "signed_off", score, evaluatedAt: signedOffAt }
+        : item,
+    );
+
+    return {
+      studentId: input.studentId,
+      state: "signed_off",
+      score: Math.round(score * 10) / 10,
+      scoreOutOf: input.criteria[0]?.outOf ?? 5,
+      signedOffAt,
+    };
   },
 };

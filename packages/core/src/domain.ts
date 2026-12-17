@@ -497,3 +497,205 @@ export interface TeamWorkspace {
   meetings: TeamMeeting[];
   blockers: BlockerReport[];
 }
+
+/* --------------------------------------------------------------- mentor work */
+
+export type TeamHealth = "on_track" | "at_risk" | "blocked";
+
+export const TEAM_HEALTH_LABELS: Record<TeamHealth, string> = {
+  on_track: "On track",
+  at_risk: "At risk",
+  blocked: "Blocked",
+};
+
+/** Where a mentor's evaluation of one student in a team stands (FR-024, AIR-008). */
+export type EvaluationState = "not_started" | "draft" | "signed_off";
+
+export const EVALUATION_STATE_LABELS: Record<EvaluationState, string> = {
+  not_started: "Not started",
+  draft: "Draft saved",
+  signed_off: "Signed off",
+};
+
+/** The five criteria a mentor scores a student against (FR-024). */
+export const EVALUATION_CRITERIA: readonly string[] = [
+  "Technical quality",
+  "Delivery and scope",
+  "Collaboration",
+  "Communication",
+  "Ownership",
+];
+
+export type EvaluationDecision = "pass" | "needs_work";
+
+export const EVALUATION_DECISION_LABELS: Record<EvaluationDecision, string> = {
+  pass: "Ready for the next program",
+  needs_work: "Needs another sprint",
+};
+
+/** Pastel surfaces carry meaning here, so the palette is part of the contract. */
+export type PastelTone = "lilac" | "pink" | "blue" | "yellow";
+
+export interface MentorStudent {
+  id: string;
+  name: string;
+  teamId: string;
+  teamName: string;
+  track: TrackSlug;
+  role: TeamRole;
+  /** Tasks this student finished against the tasks they were assigned this sprint. */
+  tasksDone: number;
+  tasksTotal: number;
+  prsMerged: number;
+  standupsOnTime: number;
+  standupsTotal: number;
+  evaluation: EvaluationState;
+  /** Averaged criterion score, out of 5, once a draft or sign-off exists. */
+  score?: number;
+  evaluatedAt?: string;
+}
+
+export interface MentorTeam {
+  id: string;
+  name: string;
+  programTitle: string;
+  track: TrackSlug;
+  sprintName: string;
+  sprintGoal: string;
+  dayOfSprint: number;
+  sprintLengthDays: number;
+  memberCount: number;
+  openBlockers: number;
+  prsAwaitingReview: number;
+  health: TeamHealth;
+  boardCounts: Record<BoardColumn, number>;
+}
+
+/** A board card as the mentor sees it: same task, plus the team it belongs to. */
+export interface MentorTask {
+  id: string;
+  title: string;
+  teamId: string;
+  teamName: string;
+  column: BoardColumn;
+  priority: WorkItemPriority;
+  points: number;
+  assigneeName?: string;
+  assigneeRole?: TeamRole;
+  label?: string;
+  blocked?: boolean;
+  prNumber?: number;
+  dueAt?: string;
+}
+
+export type MentorActivityKind =
+  | "pull_request"
+  | "review"
+  | "blocker"
+  | "standup"
+  | "evaluation"
+  | "meeting";
+
+export const MENTOR_ACTIVITY_LABELS: Record<MentorActivityKind, string> = {
+  pull_request: "Pull request",
+  review: "Review",
+  blocker: "Blocker",
+  standup: "Standup",
+  evaluation: "Evaluation",
+  meeting: "Meeting",
+};
+
+export interface MentorActivity {
+  id: string;
+  kind: MentorActivityKind;
+  teamId: string;
+  teamName: string;
+  actorName: string;
+  body: string;
+  at: string;
+}
+
+export type ReviewQueueKind = "pull_request" | "deliverable" | "blocker";
+
+export const REVIEW_QUEUE_KIND_LABELS: Record<ReviewQueueKind, string> = {
+  pull_request: "Code review",
+  deliverable: "Deliverable",
+  blocker: "Blocker",
+};
+
+/** One row of the mentor's action queue (PAGE-MNT-01 queue strip, FR-023). */
+export interface ReviewQueueItem {
+  id: string;
+  kind: ReviewQueueKind;
+  teamId: string;
+  teamName: string;
+  title: string;
+  prNumber?: number;
+  waitingSince: string;
+}
+
+export interface MentorStat {
+  id: string;
+  label: string;
+  value: string;
+  delta?: string;
+  direction?: "up" | "down" | "flat";
+  footnote: string;
+  tone: PastelTone;
+}
+
+export interface SprintVelocityPoint {
+  label: string;
+  planned: number;
+  completed: number;
+}
+
+/** Everything the mentor dashboard renders, from one aggregation call. */
+export interface MentorDashboard {
+  mentor: { firstName: string; lastName: string; title: string };
+  stats: MentorStat[];
+  velocity: SprintVelocityPoint[];
+  statusBreakdown: Record<BoardColumn, number>;
+  teams: MentorTeam[];
+  students: MentorStudent[];
+  tasks: MentorTask[];
+  activity: MentorActivity[];
+  reviewQueue: ReviewQueueItem[];
+}
+
+/** The tasks screen: the same board, narrowed to one team when asked. */
+/** Counts a set of cards by board column, in board order. */
+export function countByColumn(tasks: readonly { column: BoardColumn }[]): Record<BoardColumn, number> {
+  const counts: Record<BoardColumn, number> = {
+    todo: 0,
+    in_progress: 0,
+    code_review: 0,
+    testing: 0,
+    done: 0,
+  };
+
+  for (const task of tasks) counts[task.column] += 1;
+  return counts;
+}
+
+export interface MentorTasksView {
+  teams: MentorTeam[];
+  tasks: MentorTask[];
+  statusBreakdown: Record<BoardColumn, number>;
+}
+
+export interface StudentEvaluationInput {
+  studentId: string;
+  teamId: string;
+  criteria: EvaluationCriterion[];
+  summary: string;
+  decision: EvaluationDecision;
+}
+
+export interface StudentEvaluationResult {
+  studentId: string;
+  state: EvaluationState;
+  score: number;
+  scoreOutOf: number;
+  signedOffAt: string;
+}

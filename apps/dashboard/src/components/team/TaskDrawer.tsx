@@ -18,7 +18,8 @@ import {
 } from "@techbridge/ui";
 
 import { formatDate } from "../../lib/format";
-import { avatarToneFor, memberMap, memberName, priorityTone } from "../../lib/team";
+import { priorityTone } from "../../lib/board";
+import { avatarToneFor, memberMap, memberName } from "../../lib/team";
 
 export interface TaskDrawerProps {
   taskId: string | null;

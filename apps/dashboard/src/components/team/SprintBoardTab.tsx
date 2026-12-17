@@ -6,18 +6,12 @@ import {
   type WorkItemPriority,
   type TeamWorkspace,
 } from "@techbridge/core";
-import {
-  Avatar,
-  Badge,
-  Button,
-  Dialog,
-  Icon,
-  Input,
-  Notice,
-  cx,
-} from "@techbridge/ui";
+import { Button, Dialog, Icon, Input, Notice } from "@techbridge/ui";
 
-import { avatarToneFor, memberMap, memberName, priorityTone } from "../../lib/team";
+import { Board, BoardColumnShell } from "../board/Board";
+import { BoardCard } from "../board/BoardCard";
+import { priorityTone } from "../../lib/board";
+import { avatarToneFor, memberMap, memberName } from "../../lib/team";
 import { TaskDrawer } from "./TaskDrawer";
 
 const priorities: readonly WorkItemPriority[] = ["low", "medium", "high", "urgent"];
@@ -72,64 +66,37 @@ export function SprintBoardTab({ workspace, onAddTask, onMove, onReportBlocker }
         </Notice>
       ) : null}
 
-      <div className="team-board">
+      <Board label="Sprint board">
         {(["todo", "in_progress", "code_review", "testing", "done"] as const).map((column) => {
           const items = workspace.board.filter((item) => item.column === column);
           return (
-            <section
+            <BoardColumnShell
               key={column}
-              className={cx("team-board__column", `team-board__column--${column}`)}
-              aria-label={BOARD_COLUMN_LABELS[column]}
+              column={column}
+              count={items.length}
+              isEmpty={items.length === 0}
+              footer={<AddCardButton column={column} onClick={() => setAddingTo(column)} />}
             >
-              <header className="team-board__head">
-                <h2 className="team-board__title">{BOARD_COLUMN_LABELS[column]}</h2>
-                <span className="team-board__count">{items.length}</span>
-              </header>
-
-              <div className="team-board__cards">
-                {items.length === 0 ? (
-                  <p className="team-board__empty">Nothing here yet.</p>
-                ) : (
-                  items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="team-card"
-                      onClick={() => setSelectedId(item.id)}
-                    >
-                      <span className="team-card__title">{item.title}</span>
-                      {item.storyId && epicTitles.get(item.storyId) ? (
-                        <span className="team-card__label">{epicTitles.get(item.storyId)}</span>
-                      ) : null}
-                      <span className="team-card__pills">
-                        <Badge tone={priorityTone[item.priority]}>{PRIORITY_LABELS[item.priority]}</Badge>
-                        {item.blocked ? (
-                          <Badge tone="danger" dot>
-                            Blocked
-                          </Badge>
-                        ) : null}
-                        {item.prNumber ? <Badge tone="info">PR #{item.prNumber}</Badge> : null}
-                      </span>
-                      <span className="team-card__top">
-                        <span className="tb-mono tb-ltr team-card__id">
-                          {item.id} · {item.points} pts
-                        </span>
-                        <Avatar
-                          name={memberName(members, item.assigneeId)}
-                          tone={avatarToneFor(workspace.members, item.assigneeId)}
-                          size="sm"
-                        />
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-
-              <AddCardButton column={column} onClick={() => setAddingTo(column)} />
-            </section>
+              {items.map((item) => (
+                <BoardCard
+                  key={item.id}
+                  title={item.title}
+                  label={item.storyId ? epicTitles.get(item.storyId) : undefined}
+                  badges={[
+                    { label: PRIORITY_LABELS[item.priority], tone: priorityTone[item.priority] },
+                    ...(item.blocked ? [{ label: "Blocked", tone: "danger" as const, dot: true }] : []),
+                    ...(item.prNumber ? [{ label: `PR #${item.prNumber}`, tone: "info" as const }] : []),
+                  ]}
+                  meta={`${item.id} · ${item.points} pts`}
+                  assigneeName={memberName(members, item.assigneeId)}
+                  assigneeTone={avatarToneFor(workspace.members, item.assigneeId)}
+                  onClick={() => setSelectedId(item.id)}
+                />
+              ))}
+            </BoardColumnShell>
           );
         })}
-      </div>
+      </Board>
 
       <TaskDrawer
         taskId={selectedId}
@@ -153,7 +120,7 @@ export function SprintBoardTab({ workspace, onAddTask, onMove, onReportBlocker }
 
 function AddCardButton({ column, onClick }: { column: BoardColumn; onClick: () => void }) {
   return (
-    <button type="button" className="team-board__add" onClick={onClick}>
+    <button type="button" className="board__add" onClick={onClick}>
       <Icon name="plus" size={14} />
       Add a task to {BOARD_COLUMN_LABELS[column].toLowerCase()}
     </button>

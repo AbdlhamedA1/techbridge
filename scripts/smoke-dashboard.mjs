@@ -116,11 +116,11 @@ try {
   await page.goto(`${base}/student/workspace/team-aurora`, { waitUntil: "networkidle" });
   await page.waitForTimeout(900);
   check("team workspace names the team", (await page.locator("h1").innerText()).includes("Team Aurora"));
-  check("board renders five status columns", (await page.locator(".team-board__column").count()) === 5);
-  check("board renders every task", (await page.locator(".team-card").count()) === 11);
+  check("board renders five status columns", (await page.locator(".board__column").count()) === 5);
+  check("board renders every task", (await page.locator(".board-card").count()) === 11);
 
   // task drawer: detail, the Done rule, and a real move
-  await page.locator(".team-board__column").first().locator(".team-card").first().click();
+  await page.locator(".board__column").first().locator(".board-card").first().click();
   await page.waitForTimeout(300);
   check(
     "card opens the task drawer",
@@ -133,9 +133,9 @@ try {
   await page.getByRole("button", { name: "In progress", exact: true }).click();
   await page.waitForTimeout(1400);
   const inProgress = await page
-    .locator(".team-board__column")
+    .locator(".board__column")
     .nth(1)
-    .locator(".team-card")
+    .locator(".board-card")
     .count();
   check("a task moves between columns", inProgress === 3, `${inProgress} cards in progress`);
   await page.getByRole("button", { name: "Close" }).last().click();
@@ -165,12 +165,12 @@ try {
   await page.waitForTimeout(300);
 
   // add a task from the foot of a column
-  await page.locator(".team-board__add").first().click();
+  await page.locator(".board__add").first().click();
   await page.waitForTimeout(200);
   await page.fill("#new-task-title", "Smoke test task from the board");
   await page.getByRole("button", { name: "Add task" }).click();
   await page.waitForTimeout(1400);
-  check("a new task lands on the board", (await page.locator(".team-card").count()) === 12);
+  check("a new task lands on the board", (await page.locator(".board-card").count()) === 12);
 
   // backlog and client brief
   await page.getByRole("tab", { name: "Backlog & client" }).click();
@@ -228,6 +228,70 @@ try {
   await page.waitForTimeout(900);
   check(
     "team workspace error state is recoverable",
+    (await page.getByRole("button", { name: "Try again" }).count()) === 1,
+  );
+
+  // ---- mentor workspace -------------------------------------------------
+  await page.goto(`${base}/mentor/dashboard`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check("mentor dashboard greets the mentor", (await page.locator("h1").innerText()).includes("Good morning"));
+  check("mentor dashboard shows four stat cards", (await page.locator(".tb-stat").count()) === 4);
+  check("mentor dashboard lists every team", (await page.locator(".mentor-team").count()) === 3);
+  check("mentor dashboard lists the students who need a decision", (await page.locator(".mentor-students__list li").count()) === 5);
+  await page.getByRole("button", { name: "Show all 10 students" }).click();
+  await page.waitForTimeout(250);
+  check("the student list expands to every student", (await page.locator(".mentor-students__list li").count()) === 10);
+  await page.getByRole("button", { name: "Show fewer" }).click();
+  await page.waitForTimeout(250);
+  check("task status donut has five legend rows", (await page.locator(".tb-donut__legend li").count()) === 5);
+  check("velocity chart draws both series", (await page.locator(".tb-trend__line").count()) === 2);
+  const boardAll = await page.locator(".board-card").count();
+  check("mentor board shows the cards", boardAll === 20, `${boardAll} cards`);
+
+  await page.getByRole("button", { name: "Team Cobalt", exact: true }).click();
+  await page.waitForTimeout(300);
+  const boardCobalt = await page.locator(".board-card").count();
+  check("team filter narrows the board", boardCobalt === 5, `${boardCobalt} cards`);
+
+  // the point of the dashboard: evaluate one student inside a team
+  const before = await page.locator(".tb-stat__value").nth(3).innerText();
+  await page.getByRole("button", { name: "Evaluate", exact: true }).first().click();
+  await page.waitForTimeout(400);
+  check("evaluation drawer opens", (await page.locator("dialog[open]").count()) === 1);
+  check(
+    "evaluation asks for five criteria",
+    (await page.locator(".mentor-criteria__row").count()) === 5,
+  );
+  await page.fill("#evaluation-summary", "Shipped the booking flow early and reviewed two pull requests for the team.");
+  await page.getByRole("button", { name: "Sign off evaluation" }).click();
+  await page.waitForTimeout(1200);
+  check(
+    "signed-off evaluation confirms in the drawer",
+    (await page.getByText("Evaluation signed off").count()) >= 1,
+  );
+  await page.locator(".tb-drawer__footer").getByRole("button", { name: "Close" }).click();
+  await page.waitForTimeout(400);
+  const after = await page.locator(".tb-stat__value").nth(3).innerText();
+  check("evaluation counter drops after sign-off", Number(after) === Number(before) - 1, `${before} -> ${after}`);
+
+  // tasks screen: board plus status breakdown
+  await page.goto(`${base}/mentor/tasks`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check("tasks page titles itself", (await page.locator("h1").innerText()) === "Tasks");
+  check("tasks page shows the status breakdown", (await page.locator(".mentor-tiles li").count()) === 5);
+  check("tasks page shows the board", (await page.locator(".board-card").count()) === 20);
+  await page.getByRole("button", { name: "Team Aurora", exact: true }).click();
+  await page.waitForTimeout(300);
+  check("tasks page filter narrows the board", (await page.locator(".board-card").count()) === 8);
+
+  // mentor empty and error states
+  await page.goto(`${base}/mentor/dashboard?state=empty`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check("mentor empty state explains itself", (await page.getByText("No teams yet").count()) === 1);
+  await page.goto(`${base}/mentor/dashboard?state=error`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check(
+    "mentor error state is recoverable",
     (await page.getByRole("button", { name: "Try again" }).count()) === 1,
   );
 

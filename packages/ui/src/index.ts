@@ -32,8 +32,14 @@ export type { NoticeProps, NoticeTone } from "./components/Notice";
 export { PageHeader } from "./components/PageHeader";
 export type { PageHeaderProps } from "./components/PageHeader";
 
+export { DonutChart, TrendChart } from "./components/Charts";
+export type { ChartTone, DonutChartProps, DonutSegment, TrendChartProps, TrendSeries } from "./components/Charts";
+
 export { Progress } from "./components/Progress";
 export type { ProgressProps } from "./components/Progress";
+
+export { StatCard } from "./components/StatCard";
+export type { StatCardProps, StatTone } from "./components/StatCard";
 
 export { TableShell, Th, Td } from "./components/Table";
 export type { TableShellProps, TdProps } from "./components/Table";

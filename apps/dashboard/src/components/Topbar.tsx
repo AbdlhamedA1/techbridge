@@ -5,17 +5,24 @@ import { Badge, Button, Icon, Input } from "@techbridge/ui";
 export interface TopbarProps {
   userName: string;
   role: string;
+  searchPlaceholder?: string;
+  searchTarget?: string;
 }
 
 /** Sticky bar inside the content area: search, notifications, the signed-in user. */
-export function Topbar({ userName, role }: TopbarProps) {
+export function Topbar({
+  userName,
+  role,
+  searchPlaceholder = "Search programs",
+  searchTarget = "/student/programs",
+}: TopbarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
-    navigate(trimmed ? `/student/programs?q=${encodeURIComponent(trimmed)}` : "/student/programs");
+    navigate(trimmed ? `${searchTarget}?q=${encodeURIComponent(trimmed)}` : searchTarget);
   }
 
   const initials = userName
@@ -31,8 +38,8 @@ export function Topbar({ userName, role }: TopbarProps) {
         <Input
           id="global-search"
           type="search"
-          placeholder="Search programs"
-          aria-label="Search programs"
+          placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />

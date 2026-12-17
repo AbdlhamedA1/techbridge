@@ -5,7 +5,6 @@ import type {
   PullRequestState,
   ReviewDecision,
   TeamMember,
-  WorkItemPriority,
   AiFindingSeverity,
   ClientFeedback,
 } from "@techbridge/core";
@@ -31,13 +30,6 @@ export function avatarToneFor(members: readonly TeamMember[], id: string | undef
   const index = members.findIndex((member) => member.id === id);
   return avatarTones[index >= 0 ? index % avatarTones.length : 0] ?? "ink";
 }
-
-export const priorityTone: Record<WorkItemPriority, BadgeTone> = {
-  low: "neutral",
-  medium: "info",
-  high: "warning",
-  urgent: "danger",
-};
 
 export const backlogStatusTone: Record<BacklogStatus, BadgeTone> = {
   backlog: "neutral",

@@ -5,10 +5,14 @@ import type {
   BoardColumn,
   ChatMessage,
   ChatMessageKind,
+  MentorDashboard,
+  MentorTasksView,
   Program,
   ProgramFilters,
   Roadmap,
   StandupEntry,
+  StudentEvaluationInput,
+  StudentEvaluationResult,
   StudentOverview,
   StudentPortfolio,
   StudentProfile,
@@ -141,4 +145,19 @@ export interface CreateTaskInput {
   assigneeId?: string;
   points?: number;
   storyId?: string;
+}
+
+/**
+ * The mentor workspace contract (PAGE-MNT-01, PAGE-MNT-04). The dashboard is a
+ * single aggregation call so one skeleton covers the whole screen; the tasks
+ * view narrows the same board to one team.
+ */
+export interface MentorApi {
+  dashboard(): Promise<MentorDashboard>;
+  tasks(input?: MentorTasksInput): Promise<MentorTasksView>;
+  evaluateStudent(input: StudentEvaluationInput): Promise<StudentEvaluationResult>;
+}
+
+export interface MentorTasksInput {
+  teamId?: string;
 }
