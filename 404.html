@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TechBridge</title>
+    <script>
+      // GitHub Pages serves this file for any path it cannot match. The dashboard
+      // is a single-page app, so park the requested path and send the browser to
+      // the app, which restores it before rendering. Everything else goes home.
+      (function () {
+        var path = window.location.pathname;
+        if (path.indexOf("/techbridge/dashboard") === 0) {
+          sessionStorage.setItem("tb-spa-path", path);
+          window.location.replace("/techbridge/dashboard/");
+        } else {
+          window.location.replace("/techbridge/404/");
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
