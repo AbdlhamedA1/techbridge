@@ -1,20 +1,28 @@
+import { useState } from "react";
 import {
   AppShell,
+  Avatar,
   Badge,
   Button,
   Card,
   CardMeta,
   CardTitle,
+  Dialog,
+  Drawer,
   Icon,
   Input,
+  Notice,
   PageHeader,
+  Progress,
   SidebarBrand,
   SidebarFooter,
   SidebarItem,
   SidebarNav,
   SidebarSection,
   TableShell,
+  Tabs,
   Td,
+  Textarea,
   Th,
 } from "@techbridge/ui";
 
@@ -53,13 +61,24 @@ const components = [
   { name: "Button", purpose: "Primary, secondary, ghost, on-dark", status: "shipped" },
   { name: "Card", purpose: "Pastel surfaces, 7 tones, 4 paddings", status: "shipped" },
   { name: "Input", purpose: "Label, hint, error, accessible wiring", status: "shipped" },
+  { name: "Textarea", purpose: "Same field wiring for multi-line input", status: "shipped" },
   { name: "Badge", purpose: "Status pills that never rely on colour alone", status: "shipped" },
+  { name: "Avatar", purpose: "Initials, five tones, name in the label", status: "shipped" },
+  { name: "Tabs", purpose: "Pill tab bar with arrow-key navigation", status: "shipped" },
+  { name: "Notice", purpose: "Info, success, warning, danger strips", status: "shipped" },
+  { name: "Progress", purpose: "Labelled progress bar", status: "shipped" },
+  { name: "Dialog", purpose: "Modal on the native dialog element", status: "shipped" },
+  { name: "Drawer", purpose: "Side panel for detail over a list", status: "shipped" },
   { name: "TableShell", purpose: "Frame, toolbar, scroll, footer", status: "shipped" },
   { name: "AppShell", purpose: "Full-bleed frame with docked sidebar", status: "shipped" },
   { name: "PageHeader", purpose: "Eyebrow, title, description, actions", status: "shipped" },
 ];
 
 export function DesignSystemPage() {
+  const [tab, setTab] = useState<"tokens" | "components">("tokens");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
     <AppShell
       sidebar={
@@ -107,6 +126,27 @@ export function DesignSystemPage() {
       />
 
       <div className="tb-stack tb-stack--lg">
+        <Card>
+          <CardTitle>Tabs</CardTitle>
+          <CardMeta>
+            Arrow keys move between tabs and only the selected tab is in the tab order.
+          </CardMeta>
+          <Tabs
+            label="Design system views"
+            items={[
+              { value: "tokens", label: "Tokens" },
+              { value: "components", label: "Patterns" },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <p className="tb-text-sm tb-muted">
+            {tab === "tokens"
+              ? "Colour, type, spacing, radius and elevation live in tokens.css."
+              : "Every component on this page reads those tokens and nothing else."}
+          </p>
+        </Card>
+
         <div className="tb-grid tb-grid--4">
           {stats.map((stat) => (
             <Card key={stat.label} tone={stat.tone}>
@@ -153,6 +193,90 @@ export function DesignSystemPage() {
             </div>
           </Card>
         </div>
+
+        <div className="tb-grid tb-grid--2 tb-grid--top">
+          <Card>
+            <CardTitle>Messages</CardTitle>
+            <CardMeta>Four tones, always with an icon and a live region.</CardMeta>
+            <div className="tb-stack tb-stack--sm tb-mt-2">
+              <Notice tone="info" icon={<Icon name="sparkles" size={16} />}>
+                AI review is advisory. The mentor's decision is authoritative.
+              </Notice>
+              <Notice tone="success" live="status" icon={<Icon name="check" size={16} />}>
+                Standup posted.
+              </Notice>
+              <Notice tone="warning" icon={<Icon name="flag" size={16} />}>
+                Two cards are blocked.
+              </Notice>
+              <Notice tone="danger" live="alert" icon={<Icon name="alert" size={16} />}>
+                Only a merged pull request moves a task to Done.
+              </Notice>
+            </div>
+          </Card>
+
+          <Card>
+            <CardTitle>People and progress</CardTitle>
+            <CardMeta>Initials avatars and a labelled progress bar.</CardMeta>
+            <div className="tb-row tb-mt-2">
+              <Avatar name="Nour Hassan" tone="lilac" />
+              <Avatar name="Yara Salem" tone="pink" />
+              <Avatar name="Omar Khaled" tone="blue" />
+              <Avatar name="Salma Farouk" tone="yellow" />
+              <Avatar name="Ziad Adel" />
+            </div>
+            <Progress value={6} max={14} label="Day 6 of 14 of the sprint" />
+            <Textarea
+              id="ds-note"
+              label="Multi-line field"
+              rows={2}
+              hint="Same label, hint and error wiring as Input."
+            />
+          </Card>
+        </div>
+
+        <Card>
+          <CardTitle>Overlays</CardTitle>
+          <CardMeta>
+            Both are native dialogs: focus is trapped, Escape closes them, and the page behind is
+            inert.
+          </CardMeta>
+          <div className="tb-row tb-mt-2">
+            <Button variant="secondary" size="sm" onClick={() => setDialogOpen(true)}>
+              Open a dialog
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setDrawerOpen(true)}>
+              Open a drawer
+            </Button>
+          </div>
+          <Dialog
+            open={dialogOpen}
+            title="A dialog"
+            description="Confirmations and short forms live here."
+            onClose={() => setDialogOpen(false)}
+            footer={
+              <Button size="sm" onClick={() => setDialogOpen(false)}>
+                Got it
+              </Button>
+            }
+          >
+            <Notice tone="info">Anything that needs a decision before the page moves on.</Notice>
+          </Dialog>
+          <Drawer
+            open={drawerOpen}
+            eyebrow="Drawer"
+            title="Detail over a list"
+            onClose={() => setDrawerOpen(false)}
+            footer={
+              <Button variant="secondary" size="sm" onClick={() => setDrawerOpen(false)}>
+                Close
+              </Button>
+            }
+          >
+            <p className="tb-text-sm">
+              Task detail, the client brief and future record panels use the same panel.
+            </p>
+          </Drawer>
+        </Card>
 
         <div className="tb-grid tb-grid--2 tb-grid--top">
           <Card>
@@ -204,7 +328,7 @@ export function DesignSystemPage() {
               Open repository
             </Button>
           }
-          footer="Phase 0 deliverable: 7 base components, 5 token groups, 2 apps wired to them."
+          footer="14 components and 5 token groups in packages/ui, wired into both apps."
         >
           <thead>
             <tr>

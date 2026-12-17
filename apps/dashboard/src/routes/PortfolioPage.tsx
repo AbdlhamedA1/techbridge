@@ -7,7 +7,9 @@ import {
   CardTitle,
   Icon,
   PageHeader,
+  Progress,
   TableShell,
+  Tabs,
   Td,
   Th,
 } from "@techbridge/ui";
@@ -18,6 +20,12 @@ import { useAsync } from "../hooks/useAsync";
 import { formatDate } from "../lib/format";
 
 type Tab = "work" | "certificates" | "evaluations";
+
+const portfolioTabs: ReadonlyArray<{ value: Tab; label: string }> = [
+  { value: "work", label: "Work" },
+  { value: "certificates", label: "Certificates" },
+  { value: "evaluations", label: "Evaluations" },
+];
 
 export function PortfolioPage() {
   const { state, reload } = useAsync(() => portfolioApi.get(), []);
@@ -31,11 +39,7 @@ export function PortfolioPage() {
         description="The work you shipped, the certificates it earned, and what your mentors wrote about it."
       />
 
-      <div className="dash-tabs" role="tablist" aria-label="Portfolio views">
-        <TabButton current={tab} value="work" onSelect={setTab} label="Work" />
-        <TabButton current={tab} value="certificates" onSelect={setTab} label="Certificates" />
-        <TabButton current={tab} value="evaluations" onSelect={setTab} label="Evaluations" />
-      </div>
+      <Tabs label="Portfolio views" items={portfolioTabs} value={tab} onChange={setTab} />
 
       <AsyncView
         state={state}
@@ -158,11 +162,11 @@ export function PortfolioPage() {
                                 {criterion.score}/{criterion.outOf}
                               </span>
                             </div>
-                            <div className="dash-progress">
-                              <span
-                                style={{ width: `${(criterion.score / criterion.outOf) * 100}%` }}
-                              />
-                            </div>
+                            <Progress
+                              value={criterion.score}
+                              max={criterion.outOf}
+                              label={`${criterion.label}: ${criterion.score} out of ${criterion.outOf}`}
+                            />
                           </div>
                         ))}
                       </div>
@@ -179,26 +183,3 @@ export function PortfolioPage() {
   );
 }
 
-function TabButton({
-  current,
-  value,
-  label,
-  onSelect,
-}: {
-  current: Tab;
-  value: Tab;
-  label: string;
-  onSelect: (value: Tab) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      className="dash-tab"
-      aria-selected={current === value}
-      onClick={() => onSelect(value)}
-    >
-      {label}
-    </button>
-  );
-}

@@ -1,4 +1,4 @@
-import { Badge, ButtonLink, Card, CardMeta, CardTitle, Icon, PageHeader, TableShell, Td, Th } from "@techbridge/ui";
+import { Badge, ButtonLink, Card, CardMeta, CardTitle, Icon, PageHeader, Progress, TableShell, Td, Th } from "@techbridge/ui";
 import type { MeetingKind, TaskStatus } from "@techbridge/core";
 
 import { AsyncView, SkeletonCard, SkeletonGrid } from "../components/AsyncView";
@@ -65,9 +65,11 @@ export function DashboardPage() {
                 <p className="tb-card__value">
                   Day {data.sprint.dayOfSprint} of {data.sprint.sprintLengthDays}
                 </p>
-                <div className="dash-progress" role="img" aria-label={`${progress}% of the sprint`}>
-                  <span style={{ width: `${progress}%` }} />
-                </div>
+                <Progress
+                  value={data.sprint.dayOfSprint}
+                  max={data.sprint.sprintLengthDays}
+                  label={`${progress}% of the sprint complete`}
+                />
               </Card>
               <Card tone="pink">
                 <p className="tb-eyebrow tb-eyebrow--inherit">Open tasks</p>

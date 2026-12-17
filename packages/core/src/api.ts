@@ -1,11 +1,20 @@
 import type {
+  AiReview,
   Application,
+  BlockerReport,
+  BoardColumn,
+  ChatMessage,
+  ChatMessageKind,
   Program,
   ProgramFilters,
   Roadmap,
+  StandupEntry,
   StudentOverview,
   StudentPortfolio,
   StudentProfile,
+  TeamWorkspace,
+  WorkItem,
+  WorkItemPriority,
 } from "./domain";
 
 export interface RegisterInput {
@@ -75,4 +84,61 @@ export interface RoadmapApi {
 
 export interface PortfolioApi {
   get(): Promise<StudentPortfolio>;
+}
+
+export interface MoveTaskInput {
+  teamId: string;
+  taskId: string;
+  column: BoardColumn;
+}
+
+export interface ReportBlockerInput {
+  teamId: string;
+  taskId: string;
+  description: string;
+  impact?: string;
+}
+
+export interface StandupInput {
+  teamId: string;
+  yesterday: string;
+  today: string;
+  blockers: string;
+}
+
+export interface AiReviewInput {
+  teamId: string;
+  prNumber: number;
+}
+
+export interface SendMessageInput {
+  teamId: string;
+  body: string;
+  kind?: ChatMessageKind;
+}
+
+/**
+ * The team workspace contract. A backend implements this object; the screens
+ * never learn where the data came from. Rules that the server must enforce
+ * (FR-015, FR-016, FR-017) are enforced here too, so the demo behaves like the
+ * real thing and the UI already handles the refusals.
+ */
+export interface TeamApi {
+  get(teamId: string): Promise<TeamWorkspace>;
+  createTask(input: CreateTaskInput): Promise<WorkItem>;
+  moveTask(input: MoveTaskInput): Promise<WorkItem>;
+  reportBlocker(input: ReportBlockerInput): Promise<BlockerReport>;
+  submitStandup(input: StandupInput): Promise<StandupEntry>;
+  runAiReview(input: AiReviewInput): Promise<AiReview>;
+  sendMessage(input: SendMessageInput): Promise<ChatMessage>;
+}
+
+export interface CreateTaskInput {
+  teamId: string;
+  title: string;
+  column: BoardColumn;
+  priority: WorkItemPriority;
+  assigneeId?: string;
+  points?: number;
+  storyId?: string;
 }

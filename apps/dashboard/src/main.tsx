@@ -14,6 +14,7 @@ import { PortfolioPage } from "./routes/PortfolioPage";
 import { ProgramsPage } from "./routes/ProgramsPage";
 import { RoadmapPage } from "./routes/RoadmapPage";
 import { SettingsPage } from "./routes/SettingsPage";
+import { TeamWorkspacePage } from "./routes/TeamWorkspacePage";
 import { DesignSystemPage } from "./routes/DesignSystemPage";
 
 const container = document.getElementById("root");
@@ -28,6 +29,7 @@ createRoot(container).render(
           <Route path="/student/dashboard" element={<DashboardPage />} />
           <Route path="/student/programs" element={<ProgramsPage />} />
           <Route path="/student/programs/:programId/roadmap" element={<RoadmapPage />} />
+          <Route path="/student/workspace/:teamId" element={<TeamWorkspacePage />} />
           <Route path="/student/portfolio" element={<PortfolioPage />} />
           <Route path="/student/settings" element={<SettingsPage />} />
           <Route path="/design" element={<DesignSystemPage />} />

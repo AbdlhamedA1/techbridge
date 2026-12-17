@@ -30,7 +30,14 @@ export type IconName =
   | "code"
   | "github"
   | "sliders"
-  | "mail";
+  | "mail"
+  | "close"
+  | "flag"
+  | "message"
+  | "clock"
+  | "alert"
+  | "upload"
+  | "file";
 
 const paths: Record<IconName, ReactNode> = {
   grid: (
@@ -145,6 +152,42 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="3" />
       <path d="M3.5 7.5l7.3 5.2a2 2 0 0 0 2.4 0l7.3-5.2" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  flag: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 4h11l-1.5 4L16 12H5" />
+    </>
+  ),
+  message: (
+    <>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 4.5l8.5 15h-17z" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V4M7.5 8.5L12 4l4.5 4.5" />
+      <path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
     </>
   ),
 };

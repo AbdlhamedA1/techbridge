@@ -4,9 +4,9 @@ Practical-training platform for student teams: programs, sprints, GitHub code re
 certificates and payments. This repository holds the **front end**; the back end and the UI design
 work are owned by the rest of the team.
 
-Status: **Phase 3 in progress.** Public pages, the student dashboard, programs, settings, the
-learning roadmap and the portfolio are built against demo data. The team workspace (board, backlog,
-standup, pull requests, chat) is next, then the mentor and admin workspaces.
+Status: **Phase 3 done.** Public pages, the student dashboard, programs, settings, the learning
+roadmap, the portfolio and the team workspace (sprint board, backlog, standup, pull requests, chat)
+are built against demo data. The mentor workspace is next.
 
 ## Structure
 
@@ -64,6 +64,7 @@ pnpm format           # Prettier
 | `/student/programs` | Discovery and applications (`PAGE-STU-02`) | Track filters, search, apply dialog, applications table |
 | `/student/programs/:id/roadmap` | Learning roadmap (`PAGE-STU-03`) | Steps with done/current/upcoming, progress, next live session |
 | `/student/portfolio` | Portfolio, certificates, evaluations (`PAGE-STU-06`) | Three tabs, each with its own empty state |
+| `/student/workspace/:teamId` | Team and Agile workspace (`PAGE-STU-04`) | Five tabs: sprint board, backlog and client brief, standup/review/retro, pull requests, chat and meetings |
 | `/student/settings` | Profile and account (`PAGE-STU-07`) | Profile, GitHub link, password change |
 | `/design` | Design system preview | Tokens and components, kept as a working reference |
 
@@ -115,9 +116,10 @@ handles onto the same variables for inline styles, SVG fills and charts.
 | Radius | 6px to 30px plus pill |
 | Elevation | 5 soft warm shadows |
 
-**Components**: `Button` / `ButtonLink`, `Card`, `Input`, `Badge`, `TableShell` (with `Th`, `Td`),
-`AppShell` (with `SidebarBrand`, `SidebarNav`, `SidebarSection`, `SidebarItem`, `SidebarFooter`),
-`PageHeader`, `Icon`.
+**Components**: `Button` / `ButtonLink`, `Card`, `Input`, `Textarea`, `Badge`, `Avatar`, `Tabs`,
+`Notice`, `Progress`, `Dialog`, `Drawer`, `TableShell` (with `Th`, `Td`), `AppShell` (with
+`SidebarBrand`, `SidebarNav`, `SidebarSection`, `SidebarItem`, `SidebarFooter`), `PageHeader`,
+`Icon`.
 
 ```tsx
 import "@techbridge/ui/tokens.css";
@@ -145,7 +147,7 @@ above the content, so nothing is hidden on mobile.
 | 0 | Design system, app scaffolding — **done** |
 | 1 | Public landing, registration, login and verification (3 pages) — **UI done, waiting on the auth service** |
 | 2 | Student core: dashboard, programs, settings — **done on demo data** |
-| 3 | Student advanced: roadmap **done**, portfolio **done**, team workspace (5 tabs) **remaining** |
+| 3 | Student advanced: roadmap, portfolio, team workspace (5 tabs) — **done on demo data** |
 | 4 | Mentor workspace (5 pages) |
 | 5 | Admin workspace (5 pages) |
 | 6 | Personal monitor workspace (4 pages) — last, and conditional |

@@ -112,6 +112,125 @@ try {
     (await page.getByText("Nothing in your portfolio yet").count()) === 1,
   );
 
+  // team workspace: board, drawer, rules, backlog, standup, PRs, chat
+  await page.goto(`${base}/student/workspace/team-aurora`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check("team workspace names the team", (await page.locator("h1").innerText()).includes("Team Aurora"));
+  check("board renders five status columns", (await page.locator(".team-board__column").count()) === 5);
+  check("board renders every task", (await page.locator(".team-card").count()) === 11);
+
+  // task drawer: detail, the Done rule, and a real move
+  await page.locator(".team-board__column").first().locator(".team-card").first().click();
+  await page.waitForTimeout(300);
+  check(
+    "card opens the task drawer",
+    (await page.locator("dialog[open] .tb-drawer__title").count()) === 1,
+  );
+  check(
+    "Done cannot be chosen by hand",
+    await page.getByRole("button", { name: "Done", exact: true }).isDisabled(),
+  );
+  await page.getByRole("button", { name: "In progress", exact: true }).click();
+  await page.waitForTimeout(1400);
+  const inProgress = await page
+    .locator(".team-board__column")
+    .nth(1)
+    .locator(".team-card")
+    .count();
+  check("a task moves between columns", inProgress === 3, `${inProgress} cards in progress`);
+  await page.getByRole("button", { name: "Close" }).last().click();
+  await page.waitForTimeout(300);
+
+  // a blocked card refuses to move and says why
+  await page.getByRole("button", { name: /Conflict detection on overlapping slots/ }).click();
+  await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Testing", exact: true }).click();
+  await page.waitForTimeout(900);
+  check(
+    "a blocked card is refused with a reason",
+    (await page.getByText(/is blocked/).count()) >= 1,
+  );
+
+  // report a blocker from the drawer
+  await page.getByRole("button", { name: "Report a blocker" }).click();
+  await page.waitForTimeout(200);
+  await page.fill("#blocker-description", "Waiting on the staging database to be rebuilt.");
+  await page.getByRole("button", { name: "Send blocker report" }).click();
+  await page.waitForTimeout(1400);
+  check(
+    "a blocker report is accepted",
+    (await page.getByText(/Blocker reported/).count()) === 1,
+  );
+  await page.getByRole("button", { name: "Close" }).last().click();
+  await page.waitForTimeout(300);
+
+  // add a task from the foot of a column
+  await page.locator(".team-board__add").first().click();
+  await page.waitForTimeout(200);
+  await page.fill("#new-task-title", "Smoke test task from the board");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.waitForTimeout(1400);
+  check("a new task lands on the board", (await page.locator(".team-card").count()) === 12);
+
+  // backlog and client brief
+  await page.getByRole("tab", { name: "Backlog & client" }).click();
+  await page.waitForTimeout(400);
+  check("backlog shows the epic tree", (await page.locator(".team-epic").count()) === 3);
+  check("the client brief is on screen", (await page.getByText("Nile Clinic Group").count()) >= 1);
+
+  // standup feed and form
+  await page.getByRole("tab", { name: "Standup, review & retro" }).click();
+  await page.waitForTimeout(400);
+  check("standup feed lists the team", (await page.locator(".team-feed__item").count()) === 4);
+  await page.fill("#standup-yesterday", "Reviewed the slot picker comments.");
+  await page.fill("#standup-today", "Fix the focus ring, then the accessibility pass.");
+  await page.getByRole("button", { name: /standup$/ }).click();
+  await page.waitForTimeout(1400);
+  check(
+    "a posted standup replaces today's entry",
+    (await page.getByText("Fix the focus ring, then the accessibility pass.").count()) === 1 &&
+      (await page.locator(".team-feed__item").count()) === 4,
+  );
+
+  // pull requests and the on-demand AI review
+  await page.getByRole("tab", { name: "Pull requests" }).click();
+  await page.waitForTimeout(400);
+  check("pull requests render as review cards", (await page.locator(".team-pr").count()) === 4);
+  check(
+    "the mentor review thread is shown",
+    (await page.getByText(/Mentor review/).count()) >= 1,
+  );
+  const aiPanelsBefore = await page.locator(".team-ai").count();
+  await page.getByRole("button", { name: "Run AI code review" }).first().click();
+  await page.waitForTimeout(2000);
+  check(
+    "AI review runs on demand",
+    (await page.locator(".team-ai").count()) === aiPanelsBefore + 1,
+  );
+
+  // chat and meetings
+  await page.getByRole("tab", { name: "Chat & meetings" }).click();
+  await page.waitForTimeout(400);
+  check("team chat shows the history", (await page.locator(".team-chat__msg").count()) === 6);
+  await page.fill("#chat-message", "Standup posted, starting on the review comments.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.waitForTimeout(1200);
+  check("a sent message appears in the thread", (await page.locator(".team-chat__msg").count()) === 7);
+
+  // empty and error states
+  await page.goto(`${base}/student/workspace/team-aurora?state=empty`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check(
+    "team workspace empty state explains itself",
+    (await page.getByText("Waiting for sprint setup").count()) === 1,
+  );
+  await page.goto(`${base}/student/workspace/team-aurora?state=error`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(900);
+  check(
+    "team workspace error state is recoverable",
+    (await page.getByRole("button", { name: "Try again" }).count()) === 1,
+  );
+
   check("no failed requests", badResponses.length === 0, badResponses.slice(0, 3).join(" | "));
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
 } finally {

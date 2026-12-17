@@ -7,6 +7,7 @@ import {
   CardTitle,
   Icon,
   Input,
+  Notice,
   PageHeader,
 } from "@techbridge/ui";
 import {
@@ -139,10 +140,13 @@ function ProfileCard({
       <Input id="profile-email" label="Email" value={email} readOnly hint="Contact an admin to change your email." />
 
       {notice ? (
-        <div className={"notice notice--" + notice.tone} role="status">
-          <Icon name="bell" size={16} />
-          <span>{notice.text}</span>
-        </div>
+        <Notice
+          tone={notice.tone}
+          live="status"
+          icon={<Icon name="bell" size={16} />}
+        >
+          {notice.text}
+        </Notice>
       ) : null}
 
       <div className="tb-row">
@@ -298,10 +302,9 @@ function PasswordCard() {
       </div>
 
       {notice ? (
-        <div className={"notice notice--" + notice.tone} role="status">
-          <Icon name="bell" size={16} />
-          <span>{notice.text}</span>
-        </div>
+        <Notice tone={notice.tone} live="status" icon={<Icon name="bell" size={16} />}>
+          {notice.text}
+        </Notice>
       ) : null}
 
       <div className="tb-row">

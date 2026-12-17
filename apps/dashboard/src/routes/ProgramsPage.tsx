@@ -1,5 +1,4 @@
-import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";import { useSearchParams } from "react-router-dom";
 import {
   Badge,
   Button,
@@ -7,10 +6,13 @@ import {
   Card,
   CardMeta,
   CardTitle,
+  Dialog,
   Icon,
   Input,
+  Notice,
   PageHeader,
   TableShell,
+  Tabs,
   Td,
   Th,
 } from "@techbridge/ui";
@@ -60,7 +62,6 @@ export function ProgramsPage() {
     return new Set(data.map((item) => item.programId));
   }, [applications.state]);
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState<{ id: string; title: string } | null>(null);
   const [applying, setApplying] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -68,11 +69,9 @@ export function ProgramsPage() {
   function openApply(program: { id: string; title: string }) {
     setPending(program);
     setDialogError(null);
-    dialogRef.current?.showModal();
   }
 
   function closeDialog() {
-    dialogRef.current?.close();
     setPending(null);
   }
 
@@ -106,32 +105,20 @@ export function ProgramsPage() {
       />
 
       {appliedNotice ? (
-        <div className="notice notice--success" role="status">
-          <Icon name="check" size={16} />
-          <span>{appliedNotice}</span>
-        </div>
+        <Notice tone="success" live="status" icon={<Icon name="check" size={16} />}>
+          {appliedNotice}
+        </Notice>
       ) : null}
 
-      <div className="dash-tabs" role="tablist" aria-label="Programs views">
-        <button
-          type="button"
-          role="tab"
-          className="dash-tab"
-          aria-selected={tab === "browse"}
-          onClick={() => setTab("browse")}
-        >
-          Browse programs
-        </button>
-        <button
-          type="button"
-          role="tab"
-          className="dash-tab"
-          aria-selected={tab === "applications"}
-          onClick={() => setTab("applications")}
-        >
-          My applications
-        </button>
-      </div>
+      <Tabs
+        label="Programs views"
+        items={[
+          { value: "browse", label: "Browse programs" },
+          { value: "applications", label: "My applications" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
       {tab === "browse" ? (
         <div className="tb-stack">
@@ -282,31 +269,28 @@ export function ProgramsPage() {
         </AsyncView>
       )}
 
-      <dialog className="dash-dialog" ref={dialogRef} onClose={() => setPending(null)}>
-        {pending ? (
-          <div className="dash-dialog__inner">
-            <h2 className="dash-dialog__title">Apply to {pending.title}</h2>
-            <p className="tb-muted tb-text-sm">
-              Your profile and track go with the application. An admin reviews it and you get an
-              email either way.
-            </p>
-            {dialogError ? (
-              <div className="notice notice--danger" role="alert">
-                <Icon name="bell" size={16} />
-                <span>{dialogError}</span>
-              </div>
-            ) : null}
-            <div className="dash-dialog__actions">
-              <Button variant="secondary" onClick={closeDialog} disabled={applying}>
-                Cancel
-              </Button>
-              <Button onClick={confirmApply} disabled={applying}>
-                {applying ? "Sending..." : "Send application"}
-              </Button>
-            </div>
-          </div>
+      <Dialog
+        open={pending !== null}
+        title={pending ? `Apply to ${pending.title}` : "Apply"}
+        description="Your profile and track go with the application. An admin reviews it and you get an email either way."
+        onClose={closeDialog}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeDialog} disabled={applying}>
+              Cancel
+            </Button>
+            <Button onClick={confirmApply} disabled={applying}>
+              {applying ? "Sending..." : "Send application"}
+            </Button>
+          </>
+        }
+      >
+        {dialogError ? (
+          <Notice tone="danger" live="alert" icon={<Icon name="alert" size={16} />}>
+            {dialogError}
+          </Notice>
         ) : null}
-      </dialog>
+      </Dialog>
     </div>
   );
 }

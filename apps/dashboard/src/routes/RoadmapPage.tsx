@@ -7,6 +7,7 @@ import {
   CardTitle,
   Icon,
   PageHeader,
+  Progress,
 } from "@techbridge/ui";
 import { TRACK_LABELS, type RoadmapStepKind, type RoadmapStepStatus } from "@techbridge/core";
 
@@ -79,9 +80,10 @@ export function RoadmapPage() {
                   <CardTitle>Steps</CardTitle>
                   <span className="tb-muted tb-text-sm">{data.progressPercent}%</span>
                 </div>
-                <div className="dash-progress" role="img" aria-label={`${data.progressPercent}% complete`}>
-                  <span style={{ width: `${data.progressPercent}%` }} />
-                </div>
+                <Progress
+                  value={data.progressPercent}
+                  label={`${data.progressPercent}% of the roadmap complete`}
+                />
 
                 <ol className="dash-stepper">
                   {data.steps.map((step) => (
