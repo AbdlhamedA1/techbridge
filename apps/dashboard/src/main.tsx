@@ -25,7 +25,7 @@ if (!container) throw new Error("Root container #root not found");
 
 createRoot(container).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <Routes>
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
         <Route element={<DashboardLayout />}>

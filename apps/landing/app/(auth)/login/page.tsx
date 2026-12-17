@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { LoginForm, type LoginNotice } from "../../../components/auth/LoginForm";
+import { LoginNoticeFromQuery } from "../../../components/auth/LoginNoticeFromQuery";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -8,17 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-const allowedNotices: readonly LoginNotice[] = ["verified", "expired", "pending", "unverified"];
-
-function parseNotice(value: string | undefined): LoginNotice | undefined {
-  return allowedNotices.find((notice) => notice === value);
-}
-
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ notice?: string }>;
-}) {
-  const { notice } = await searchParams;
-  return <LoginForm notice={parseNotice(notice)} />;
+export default function LoginPage() {
+  // The notice arrives in the query string; reading it on the client keeps the
+  // page exportable as a static file for GitHub Pages.
+  return (
+    <Suspense fallback={null}>
+      <LoginNoticeFromQuery />
+    </Suspense>
+  );
 }
