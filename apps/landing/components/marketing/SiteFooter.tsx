@@ -1,5 +1,6 @@
 import { site } from "../../content/site";
 import { tracks } from "../../content/tracks";
+import { href } from "../../lib/paths";
 
 export function SiteFooter() {
   return (
@@ -35,8 +36,8 @@ export function SiteFooter() {
               {track.name}
             </a>
           ))}
-          <a href="/register">Create an account</a>
-          <a href="/login">Sign in</a>
+          <a href={href("/register")}>Create an account</a>
+          <a href={href("/login")}>Sign in</a>
         </div>
       </div>
     </footer>

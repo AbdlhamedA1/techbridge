@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Badge, Icon } from "@techbridge/ui";
 
 import { ResendVerification } from "./ResendVerification";
+import { href } from "../../lib/paths";
 
 type VerificationState = "pending" | "expired" | "invalid";
 
@@ -55,7 +56,7 @@ export function VerifyEmailState() {
       <ResendVerification />
 
       <p className="auth-switch">
-        Already verified? <a href="/login">Sign in</a>
+        Already verified? <a href={href("/login")}>Sign in</a>
       </p>
     </div>
   );

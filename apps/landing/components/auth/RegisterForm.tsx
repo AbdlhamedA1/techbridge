@@ -14,6 +14,7 @@ import {
   type RegistrationRole,
 } from "@techbridge/core";
 import { CvUpload } from "./CvUpload";
+import { href } from "../../lib/paths";
 
 const roles: ReadonlyArray<{ value: RegistrationRole; label: string; hint: string }> = [
   {
@@ -111,7 +112,7 @@ export function RegisterForm() {
           </div>
         ) : null}
         <p className="auth-switch">
-          Wrong address? <a href="/register">Start again</a>
+          Wrong address? <a href={href("/register")}>Start again</a>
         </p>
       </div>
     );
@@ -257,7 +258,7 @@ export function RegisterForm() {
         </p>
 
         <p className="auth-switch">
-          Already have an account? <a href="/login">Sign in</a>
+          Already have an account? <a href={href("/login")}>Sign in</a>
         </p>
       </div>
     </form>

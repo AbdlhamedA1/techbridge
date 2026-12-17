@@ -5,6 +5,7 @@ import { Button, Icon, Input } from "@techbridge/ui";
 
 import { authApi, ServiceNotConnectedError } from "../../lib/api/auth";
 import { hasErrors, validateLogin, type FieldErrors } from "@techbridge/core";
+import { href } from "../../lib/paths";
 
 export type LoginNotice = "verified" | "expired" | "pending" | "unverified";
 
@@ -118,7 +119,7 @@ export function LoginForm({ notice }: { notice?: LoginNotice | undefined }) {
         </Button>
 
         <p className="auth-switch">
-          New to TechBridge? <a href="/register">Create an account</a>
+          New to TechBridge? <a href={href("/register")}>Create an account</a>
         </p>
       </div>
     </form>

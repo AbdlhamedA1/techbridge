@@ -1,4 +1,5 @@
 import { ButtonLink } from "@techbridge/ui";
+import { href } from "../lib/paths";
 
 export default function NotFound() {
   return (
@@ -11,8 +12,8 @@ export default function NotFound() {
             The link may be old. The landing page is the safest place to start again.
           </p>
           <div className="tb-row">
-            <ButtonLink href="/">Back to the landing page</ButtonLink>
-            <ButtonLink variant="secondary" href="/login">
+            <ButtonLink href={href("/")}>Back to the landing page</ButtonLink>
+            <ButtonLink variant="secondary" href={href("/login")}>
               Sign in
             </ButtonLink>
           </div>

@@ -3,6 +3,7 @@ import { Badge, ButtonLink, Card, CardMeta, CardTitle, Icon } from "@techbridge/
 import { VideoPreview, type VideoItem } from "../../components/marketing/VideoPreview";
 import { features, steps } from "../../content/site";
 import { tracks } from "../../content/tracks";
+import { href } from "../../lib/paths";
 
 const introVideos: readonly VideoItem[] = [
   {
@@ -41,7 +42,7 @@ export default function LandingPage() {
             end is backed by it.
           </p>
           <div className="hero__actions">
-            <ButtonLink size="lg" href="/register" iconRight={<Icon name="arrowRight" size={16} />}>
+            <ButtonLink size="lg" href={href("/register")} iconRight={<Icon name="arrowRight" size={16} />}>
               Create your account
             </ButtonLink>
             <ButtonLink variant="secondary" size="lg" href="#how-it-works">
@@ -104,7 +105,7 @@ export default function LandingPage() {
               program runs start to finish.
             </p>
           </div>
-          <ButtonLink variant="secondary" size="sm" href="/register">
+          <ButtonLink variant="secondary" size="sm" href={href("/register")}>
             Apply to a track
           </ButtonLink>
         </div>
@@ -198,10 +199,10 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="cta-band__actions">
-          <ButtonLink size="lg" variant="on-dark" href="/register">
+          <ButtonLink size="lg" variant="on-dark" href={href("/register")}>
             Create your account
           </ButtonLink>
-          <ButtonLink size="lg" variant="ghost-on-dark" href="/login">
+          <ButtonLink size="lg" variant="ghost-on-dark" href={href("/login")}>
             Sign in
           </ButtonLink>
         </div>

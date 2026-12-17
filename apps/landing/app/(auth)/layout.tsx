@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Card, CardMeta, CardTitle, Icon } from "@techbridge/ui";
+import { href } from "../../lib/paths";
 
 const points = [
   "A mentor reviews every sprint you run.",
@@ -12,7 +13,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="auth">
       <aside className="auth__brand">
-        <a className="site-header__brand" href="/" style={{ color: "inherit" }}>
+        <a className="site-header__brand" href={href("/")} style={{ color: "inherit" }}>
           <span className="tb-sidebar__brand-mark" aria-hidden="true">
             TB
           </span>
