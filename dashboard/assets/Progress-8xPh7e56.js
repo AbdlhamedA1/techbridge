@@ -1,0 +1,1 @@
+import{t as e}from"./react-CMk2YzeG.js";var t=e();function n({value:e,max:n=100,label:r,className:i}){let a=n>0?Math.min(100,Math.round(e/n*100)):0;return(0,t.jsx)(`div`,{className:i?`tb-progress ${i}`:`tb-progress`,role:`img`,"aria-label":r,children:(0,t.jsx)(`span`,{style:{width:`${a}%`}})})}export{n as t};

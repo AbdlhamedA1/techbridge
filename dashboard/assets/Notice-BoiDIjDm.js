@@ -1,0 +1,1 @@
+import{f as e}from"./scenario-k2X4uyrT.js";import{t}from"./react-CMk2YzeG.js";var n=t();function r({tone:t=`info`,icon:r,live:i,className:a,children:o}){return(0,n.jsxs)(`div`,{className:e(`tb-notice`,`tb-notice--${t}`,a),role:i,children:[r?(0,n.jsx)(`span`,{className:`tb-notice__icon`,children:r}):null,(0,n.jsx)(`div`,{className:`tb-notice__body`,children:o})]})}export{r as t};
