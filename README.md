@@ -148,9 +148,9 @@ above the content, so nothing is hidden on mobile.
 | 1 | Public landing, registration, login and verification (3 pages) — **UI done, waiting on the auth service** |
 | 2 | Student core: dashboard, programs, settings — **done on demo data** |
 | 3 | Student advanced: roadmap, portfolio, team workspace (5 tabs) — **done on demo data** |
-| 4 | Mentor workspace (5 pages) |
-| 5 | Admin workspace (5 pages) |
-| 6 | Personal monitor workspace (4 pages) — last, and conditional |
+| 4 | Mentor workspace (5 pages) — **done on demo data** |
+| 5 | Admin workspace (5 pages) — **done on demo data** |
+| 6 | Personal monitor workspace (4 pages) — **done on demo data** |
 
 The PRD marks 19 of its 24 pages `AWAITING CONFIRMATION`; those decisions need to close before the
 pages they touch are built.
@@ -174,3 +174,83 @@ Open decisions carried into the next phase:
 - TypeScript everywhere, `strict` on, no `any` in application code.
 - App-local CSS lives next to the app; anything reusable belongs in `packages/ui`.
 - The dashboard ships `noindex`; the landing app owns all crawlable metadata.
+
+## Backend integration (branch `integration/prep`)
+
+The back end is `khalaf-droid/Taska` (NestJS, every route under `/api/v1`). Nothing
+here talks to a live service yet: the app runs on fixtures that carry the same
+shapes the API returns, and the switch is one environment variable.
+
+```bash
+# fixtures (default)
+pnpm dev:dashboard
+
+# the real service
+VITE_API_MODE=http VITE_API_BASE_URL=http://localhost:3000 pnpm dev:dashboard
+```
+
+### What is in `@techbridge/core`
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| `HttpClient` | `src/http/client.ts` | `credentials: "include"` (httpOnly cookies, no Authorization header), single in-flight refresh on 401 via `POST /auth/refresh` with queued replays, typed parsing of `{ errorCode, messageLocaleKey, details, correlationId }`, `AbortSignal` cancellation |
+| Keyset pagination | `src/http/pagination.ts` | `{ items, nextCursor }`, `limit` default 25 / max 100, `collectPages`, `KeysetPager` |
+| Routes | `src/api/routes.ts` | Every path copied from the controllers; parameterised paths are functions |
+| Contracts | `src/api/contracts.ts` | `PublicUserSummary`, admin overview, staff/program/payout/dispute views, monitor listing/booking/wallet/payout views; enums copied from `users.constants.ts` and the monitor schemas |
+| Typed clients | `src/api/http-apis.ts` | `SessionApi`, `AdminApi`, `MonitorApi` over those routes |
+| Mocks | `src/api/mocks/*` | Same interfaces, demo fixtures, `?state=empty` / `?state=error` |
+| i18n | `src/i18n/*` | `en` + `ar` dictionaries keyed by the backend's `messageLocaleKey`, RTL direction helper, unknown keys degrade to a readable label |
+| Config | `src/config.ts` | `resolveApiConfig(env)`, base URL normalised to include `/api/v1` |
+
+### Session shell (dashboard)
+
+`AuthProvider` asks `GET /auth/me` on boot (the cookies are httpOnly, so the
+client cannot read them), `ProtectedRoute` sends an anonymous visitor to
+`/login?next=<path>` and returns them there after sign-in, and a failed refresh
+drops the session back to the sign-in screen.
+
+### Performance
+
+Measured with `pnpm --filter @techbridge/dashboard build` on the same machine:
+
+| | Before | After |
+| --- | --- | --- |
+| JavaScript | 404.41 kB (118.98 kB gzip) in one chunk | 26.32 kB entry (8.61 kB gzip) + shared chunks; each route 2–32 kB |
+| Source maps | 1,963 kB shipped | none |
+| Fonts | 7 woff2 subsets, 219 kB | 2 Latin subsets, 133 kB |
+| `dist/` total | 2.6 MB | 687 kB |
+| Design-system preview | in the production bundle | dev-only, compiled out |
+
+Route screens are `React.lazy` chunks, `react-dom`, `react` and the router are
+separate long-lived chunks (`manualChunks`), `modulePreload.polyfill` is off, and
+the entry preloads only what the first paint needs.
+
+### Verification
+
+```bash
+pnpm typecheck
+pnpm build
+pnpm --filter @techbridge/dashboard preview --port 4175 --bypass-lock &
+node scripts/smoke-dashboard.mjs http://localhost:4175     # student + mentor, 63 checks
+node scripts/smoke-admin-monitor.mjs http://localhost:4175 # admin + monitor + login, 29 checks
+node scripts/screenshots-phase56.mjs http://localhost:4175 /downloads/shots
+```
+
+### What is left for "connect"
+
+- **No `GET /monitors/listings/me`.** The monitor listing page can create and
+  patch a listing but cannot read its own; it reports the gap instead of guessing
+  a route. Needs one read endpoint (or `listings?monitorUserId=me`).
+- **No admin review queue.** `PATCH /admin/reviews/:reviewId/moderate` exists, but
+  reviews can only be listed per target user, so the trust screen cannot show a
+  queue. Needs `GET /admin/reviews?flag=pending`.
+- **Students and mentors still run on the app's own demo layer**
+  (`apps/dashboard/src/api`), not on `@techbridge/core` clients. Their domain
+  clients are not written yet: programs, teams/agile, evaluations, portfolios,
+  notifications. Those screens keep working while the rest moves over.
+- **CSRF origin guard**: the backend rejects cross-origin writes, so the dashboard
+  origin must be in `ALLOWED_CORS_ORIGINS`.
+- **Cookie scope**: `COOKIE_DOMAIN` / `COOKIE_SECURE` must cover the dashboard
+  origin, or the refresh cookie never arrives.
+- **Locale**: the UI ships English; `LocaleProvider` switches `<html dir>` and the
+  dictionaries exist for `ar`, but the page copy is not translated yet.

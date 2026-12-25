@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   AppShell,
   Badge,
@@ -11,6 +11,7 @@ import {
 } from "@techbridge/ui";
 
 import { Topbar } from "../components/Topbar";
+import { useSession } from "../session/AuthProvider";
 import type { NavSection } from "./navigation";
 
 export interface WorkspaceLayoutProps {
@@ -30,6 +31,13 @@ export function WorkspaceLayout({
   searchPlaceholder,
   searchTarget,
 }: WorkspaceLayoutProps) {
+  const { signOut } = useSession();
+  const navigate = useNavigate();
+
+  function onSignOut(): void {
+    void signOut().finally(() => navigate("/login", { replace: true }));
+  }
+
   return (
     <AppShell
       sidebar={
@@ -72,7 +80,9 @@ export function WorkspaceLayout({
           </SidebarNav>
 
           <SidebarFooter>
-            <SidebarItem icon={<Icon name="logout" />}>Sign out</SidebarItem>
+            <SidebarItem icon={<Icon name="logout" />} onSelect={onSignOut}>
+              Sign out
+            </SidebarItem>
           </SidebarFooter>
         </>
       }

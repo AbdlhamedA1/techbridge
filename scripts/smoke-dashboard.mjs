@@ -30,7 +30,10 @@ page.on("pageerror", (error) => consoleErrors.push(String(error)));
 try {
   // root redirects into the workspace
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
-  check("root redirects to the dashboard", page.url().endsWith("/student/dashboard"));
+  // "/" sends the signed-in person to their own workspace; the demo signs in as
+  // an admin, so that is the admin console.
+  check("root redirects to the signed-in role home", page.url().endsWith("/admin/overview"));
+  check("admin overview is the landing screen", (await page.locator("h1").innerText()) === "Operations overview");
   await page.waitForTimeout(600);
 
   check("dashboard greets the student", (await page.locator("h1").innerText()).includes("Welcome back"));
@@ -294,6 +297,7 @@ try {
     "mentor error state is recoverable",
     (await page.getByRole("button", { name: "Try again" }).count()) === 1,
   );
+
 
   check("no failed requests", badResponses.length === 0, badResponses.slice(0, 3).join(" | "));
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
