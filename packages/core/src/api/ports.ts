@@ -2,6 +2,9 @@ import type { Page, PageQuery } from "../http/pagination";
 import type { ApiMode } from "../config";
 import type {
   AdminOverview,
+  AiChatBootstrap,
+  AiChatConversationDetail,
+  AiChatTurn,
   AuditLogPage,
   AuditLogQuery,
   ChangePasswordPayload,
@@ -20,6 +23,7 @@ import type {
   PendingStaffEntry,
   ResolveDisputePayload,
   ReviewQualityFlag,
+  SendAiChatMessagePayload,
   SessionUser,
   StaffCvLink,
   PreferredLocale,
@@ -104,6 +108,18 @@ export interface MonitorApi {
 }
 
 /**
+ * The platform assistant. It is a shared element, not one workspace's tool, so
+ * it sits beside the session rather than inside a role's API.
+ */
+export interface AiChatApi {
+  /** Conversations and starter prompts, in one call, for the empty screen. */
+  bootstrap(options?: CallOptions): Promise<AiChatBootstrap>;
+  conversation(conversationId: string, options?: CallOptions): Promise<AiChatConversationDetail>;
+  /** Stores the user turn and answers it; the reply is the return value. */
+  send(payload: SendAiChatMessagePayload, options?: CallOptions): Promise<AiChatTurn>;
+}
+
+/**
  * What the app is handed at boot. `mode` is informational: the screens only
  * ever see the interfaces above, which is what makes the switch a flag.
  */
@@ -112,4 +128,5 @@ export interface ApiLayer {
   session: SessionApi;
   admin: AdminApi;
   monitor: MonitorApi;
+  chat: AiChatApi;
 }

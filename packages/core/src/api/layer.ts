@@ -1,7 +1,12 @@
 import type { ApiConfig } from "../config";
 import { HttpClient } from "../http/client";
 import type { ApiLayer } from "./ports";
-import { createHttpAdminApi, createHttpMonitorApi, createHttpSessionApi } from "./http-apis";
+import {
+  createHttpAdminApi,
+  createHttpAiChatApi,
+  createHttpMonitorApi,
+  createHttpSessionApi,
+} from "./http-apis";
 import { createMockApiLayer, type MockOptions } from "./mocks";
 
 export interface CreateApiLayerOptions extends MockOptions {
@@ -38,5 +43,6 @@ export function createApiLayer(options: CreateApiLayerOptions): ApiLayer {
     session: createHttpSessionApi(client),
     admin: createHttpAdminApi(client),
     monitor: createHttpMonitorApi(client),
+    chat: createHttpAiChatApi(client),
   };
 }

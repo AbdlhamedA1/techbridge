@@ -166,3 +166,15 @@ export const disputeRoutes = {
   reviews: "/reviews",
   targetReviews: (targetUserId: string): string => `/reviews/targets/${id(targetUserId)}`,
 } as const;
+
+/**
+ * The assistant. One thread per conversation, one send per turn; the reply is
+ * returned by the POST so the screen has nothing to poll.
+ */
+export const aiChatRoutes = {
+  bootstrap: "/ai/chat/bootstrap",
+  conversations: "/ai/chat/conversations",
+  conversation: (conversationId: string): string =>
+    `/ai/chat/conversations/${id(conversationId)}`,
+  messages: "/ai/chat/messages",
+} as const;

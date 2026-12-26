@@ -1,5 +1,8 @@
 import type {
   AdminOverview,
+  AiChatConversation,
+  AiChatMessage,
+  AiChatSuggestion,
   AuditLogEntry,
   CommercePolicy,
   DisputeSummary,
@@ -465,5 +468,159 @@ export const demoWithdrawals: PayoutRequest[] = [
     rejectionReason: null,
     createdAt: iso("2026-12-11T09:05:00.000Z"),
     updatedAt: iso("2026-12-12T10:40:00.000Z"),
+  },
+];
+
+/* ---------------------------------------------------------------- AI chat */
+
+/**
+ * Two conversations with history and one that is still one turn old, so the
+ * conversation rail has something to sort and the empty state is one click
+ * away (start a new chat). Dates are fixed for reproducible screenshots.
+ */
+export const demoAiChatConversations: AiChatConversation[] = [
+  {
+    id: "CV-3",
+    title: "What should I do next in Sprint 04?",
+    preview:
+      "Start with T-128: the slot picker is the only task touching both the API and the keyboard flow.",
+    messageCount: 4,
+    createdAt: iso("2026-12-17T06:12:00.000Z"),
+    updatedAt: iso("2026-12-17T06:16:00.000Z"),
+  },
+  {
+    id: "CV-2",
+    title: "Mentor feedback on PR #128",
+    preview:
+      "Two comments, both about the failure path. Neither blocks the merge once they are answered.",
+    messageCount: 4,
+    createdAt: iso("2026-12-16T19:40:00.000Z"),
+    updatedAt: iso("2026-12-16T19:44:00.000Z"),
+  },
+  {
+    id: "CV-1",
+    title: "How do certificates work?",
+    preview:
+      "A certificate is issued after the final evaluation is signed off, and it links to the work.",
+    messageCount: 2,
+    createdAt: iso("2026-12-14T09:02:00.000Z"),
+    updatedAt: iso("2026-12-14T09:03:00.000Z"),
+  },
+];
+
+export const demoAiChatMessages: Record<string, AiChatMessage[]> = {
+  "CV-3": [
+    {
+      id: "AIM-301",
+      conversationId: "CV-3",
+      author: "user",
+      body: "What should I do next in Sprint 04?",
+      createdAt: iso("2026-12-17T06:12:00.000Z"),
+      status: "sent",
+    },
+    {
+      id: "AIM-302",
+      conversationId: "CV-3",
+      author: "assistant",
+      body: "Two tasks are open before review: the slot picker (T-128) and the reschedule endpoint (T-131).\n\nStart with T-128. It is the only task that touches both the API contract and the keyboard flow, and the mentor flagged the validation split in yesterday's note. T-131 depends on the same contract, so finishing T-128 first stops you from writing the request twice.\n\nStandup at 10:00 is the right place to say the slot picker is the risky one.",
+      createdAt: iso("2026-12-17T06:12:04.000Z"),
+      status: "sent",
+      sources: ["Sprint 04 board", "Mentor note · 16 Dec", "Task T-128"],
+    },
+    {
+      id: "AIM-303",
+      conversationId: "CV-3",
+      author: "user",
+      body: "How long should the picker take?",
+      createdAt: iso("2026-12-17T06:15:30.000Z"),
+      status: "sent",
+    },
+    {
+      id: "AIM-304",
+      conversationId: "CV-3",
+      author: "assistant",
+      body: "It is pointed at 5, the largest task left on the board, and your sprint has 8 days to run. That leaves room for review and the reschedule work if the picker lands by Friday.\n\nIf it is still open on Saturday, cut the keyboard navigation to a follow-up task rather than carrying it into review.",
+      createdAt: iso("2026-12-17T06:15:35.000Z"),
+      status: "sent",
+      sources: ["Sprint 04 board", "Sprint goal"],
+    },
+  ],
+  "CV-2": [
+    {
+      id: "AIM-201",
+      conversationId: "CV-2",
+      author: "user",
+      body: "Can you summarise the feedback on my pull request?",
+      createdAt: iso("2026-12-16T19:40:00.000Z"),
+      status: "sent",
+    },
+    {
+      id: "AIM-202",
+      conversationId: "CV-2",
+      author: "assistant",
+      body: "PR #128 has two comments from the mentor, both approved overall.\n\n1. The new branch has no test for its failure path. Add one before this merges.\n2. A string repeated in two places can move into the existing copy module.\n\nThe first one is the real work; the second is tidying. Neither blocks the merge on its own, but the mentor asked for the test before review closes.",
+      createdAt: iso("2026-12-16T19:40:05.000Z"),
+      status: "sent",
+      sources: ["PR #128", "Mentor review · 16 Dec"],
+    },
+    {
+      id: "AIM-203",
+      conversationId: "CV-2",
+      author: "user",
+      body: "What test should I write?",
+      createdAt: iso("2026-12-16T19:43:00.000Z"),
+      status: "sent",
+    },
+    {
+      id: "AIM-204",
+      conversationId: "CV-2",
+      author: "assistant",
+      body: "The failure path the comment points at is the one where the booking request comes back rejected. Test that the form keeps the typed values, shows the error the API sent, and lets the student retry without reloading.\n\nThat is one test on the component, not an end-to-end run: the API layer already has its own tests.",
+      createdAt: iso("2026-12-16T19:43:06.000Z"),
+      status: "sent",
+      sources: ["PR #128", "Sprint 04 board"],
+    },
+  ],
+  "CV-1": [
+    {
+      id: "AIM-101",
+      conversationId: "CV-1",
+      author: "user",
+      body: "How do certificates work?",
+      createdAt: iso("2026-12-14T09:02:00.000Z"),
+      status: "sent",
+    },
+    {
+      id: "AIM-102",
+      conversationId: "CV-1",
+      author: "assistant",
+      body: "A certificate is issued after the final evaluation is signed off by your mentor. It is not issued for attendance: it points at the work you shipped, so the pull requests and the portfolio item are linked from it.\n\nEach certificate has a verification code, so an employer can check it without an account here.",
+      createdAt: iso("2026-12-14T09:02:05.000Z"),
+      status: "sent",
+      sources: ["Programme handbook", "Portfolio"],
+    },
+  ],
+};
+
+export const demoAiChatSuggestions: AiChatSuggestion[] = [
+  {
+    id: "SG-1",
+    prompt: "What should I pick up next in the sprint?",
+    hint: "Reads your board and the sprint goal",
+  },
+  {
+    id: "SG-2",
+    prompt: "Explain the feedback on my last pull request",
+    hint: "Reads the mentor review on PR #128",
+  },
+  {
+    id: "SG-3",
+    prompt: "Draft a standup update for today",
+    hint: "Yesterday, today, blockers",
+  },
+  {
+    id: "SG-4",
+    prompt: "How do certificates work?",
+    hint: "From the programme handbook",
   },
 ];

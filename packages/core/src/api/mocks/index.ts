@@ -3,6 +3,11 @@ import type { Page, PageQuery } from "../../http/pagination";
 import { clampLimit } from "../../http/pagination";
 import type {
   AdminOverview,
+  AiChatBootstrap,
+  AiChatConversation,
+  AiChatConversationDetail,
+  AiChatMessage,
+  AiChatTurn,
   AuditLogPage,
   AuditLogQuery,
   CommercePolicy,
@@ -25,9 +30,20 @@ import type {
   UserDirectoryPage,
   UserDirectoryQuery,
 } from "../contracts";
-import type { AdminApi, ApiLayer, CallOptions, MonitorApi, SessionApi, UpdateMePayload } from "../ports";
+import type {
+  AdminApi,
+  AiChatApi,
+  ApiLayer,
+  CallOptions,
+  MonitorApi,
+  SessionApi,
+  UpdateMePayload,
+} from "../ports";
 import {
   demoAdmin,
+  demoAiChatConversations,
+  demoAiChatMessages,
+  demoAiChatSuggestions,
   demoAdminOverview,
   demoAuditLogs,
   demoBookings,
@@ -45,7 +61,7 @@ import {
   demoWithdrawals,
 } from "./fixtures";
 
-export type Scenario = "success" | "empty" | "error";
+export type Scenario = "success" | "empty" | "error" | "reply";
 
 export interface MockOptions {
   /** `?state=empty` / `?state=error` in the demo, so every state is reviewable. */
@@ -470,5 +486,153 @@ export function createMockApiLayer(options: MockOptions = {}): ApiLayer {
     },
   };
 
-  return { mode: "mock", session, admin, monitor };
+  /* ---------------------------------------------------------------- AI chat */
+
+  let conversations: AiChatConversation[] = clone(demoAiChatConversations);
+  let threads: Record<string, AiChatMessage[]> = clone(demoAiChatMessages);
+
+  const previewOf = (body: string): string => {
+    const firstLine = body.split("\n").find((line) => line.trim().length > 0) ?? body;
+    const trimmed = firstLine.trim();
+    return trimmed.length > 110 ? `${trimmed.slice(0, 107)}…` : trimmed;
+  };
+
+  const titleOf = (body: string): string => {
+    const trimmed = body.trim().replace(/\s+/g, " ");
+    return trimmed.length > 60 ? `${trimmed.slice(0, 57)}…` : trimmed;
+  };
+
+  /**
+   * A canned answer chosen from what was asked, so the demo behaves like the
+   * real assistant without pretending to be one: same shape, same latency, same
+   * failure paths, and it always cites where the answer came from.
+   */
+  const answerFor = (question: string): { body: string; sources: string[] } => {
+    const asked = question.toLowerCase();
+
+    if (asked.includes("standup") || asked.includes("stand-up")) {
+      return {
+        body:
+          "Here is a draft you can paste into the standup form:\n\nYesterday: finished the slot picker layout and wired it to the booking contract.\nToday: validation split for the picker, then the reschedule endpoint (T-131).\nBlockers: none, but the picker is the riskiest task left before review.",
+        sources: ["Sprint 04 board", "Standup · 16 Dec"],
+      };
+    }
+    if (asked.includes("certificate")) {
+      return {
+        body:
+          "A certificate is issued after the final evaluation is signed off by your mentor. It is not issued for attendance: it points at the work you shipped, so the pull requests and the portfolio item are linked from it.\n\nEach certificate carries a verification code, so an employer can check it without an account here.",
+        sources: ["Programme handbook", "Portfolio"],
+      };
+    }
+    if (asked.includes("pull request") || asked.includes("review") || asked.includes("pr ")) {
+      return {
+        body:
+          "The mentor left two comments on PR #128: the new branch has no test for its failure path, and a repeated string can move into the copy module.\n\nThe test is the real work. Write it on the component that shows the API error, and keep the typed values visible so the student can retry without reloading.",
+        sources: ["PR #128", "Mentor review · 16 Dec"],
+      };
+    }
+    if (asked.includes("next") || asked.includes("sprint")) {
+      return {
+        body:
+          "Two tasks are open before review: the slot picker (T-128) and the reschedule endpoint (T-131).\n\nStart with T-128. It is the only task touching both the API contract and the keyboard flow, and T-131 depends on the same contract, so finishing the picker first stops you writing the request twice.",
+        sources: ["Sprint 04 board", "Sprint goal", "Task T-128"],
+      };
+    }
+
+    return {
+      body:
+        "I can answer from the platform's own records: your sprint board, mentor notes, pull request reviews, programme rules and your portfolio. Ask about any of those and I will point at where the answer came from.\n\nFor anything outside them I will say so rather than guess.",
+      sources: ["Programme handbook"],
+    };
+  };
+
+  const chat: AiChatApi = {
+    async bootstrap(_call?: CallOptions): Promise<AiChatBootstrap> {
+      await wait();
+      return {
+        assistantName: "Bridge",
+        assistantTagline: "Answers from your sprint board, reviews and the programme handbook.",
+        conversations: empty() ? [] : clone(conversations),
+        suggestions: clone(demoAiChatSuggestions),
+      };
+    },
+
+    async conversation(
+      conversationId: string,
+      _call?: CallOptions,
+    ): Promise<AiChatConversationDetail> {
+      await wait();
+      const conversation = conversations.find((item) => item.id === conversationId);
+      if (!conversation) {
+        throw new ApiError("That conversation is not yours, or it no longer exists.", 404);
+      }
+      return { conversation: clone(conversation), messages: clone(threads[conversationId] ?? []) };
+    },
+
+    async send(payload): Promise<AiChatTurn> {
+      const body = payload.body.trim();
+      if (body.length === 0) {
+        throw new ApiError("Write a message first.", 422);
+      }
+
+      await wait();
+
+      // `?state=reply` loads the thread and fails only the answer, which is the
+      // chat's own failure: the message is kept and offered for retry.
+      if (scenario() === "reply") {
+        throw new ApiError("The assistant did not answer.", 503);
+      }
+
+      const existing = payload.conversationId
+        ? conversations.find((item) => item.id === payload.conversationId)
+        : undefined;
+      if (payload.conversationId && !existing) {
+        throw new ApiError("That conversation is not yours, or it no longer exists.", 404);
+      }
+
+      const conversationId = existing?.id ?? `CV-${conversations.length + 10}`;
+      const sentAt = new Date().toISOString();
+      const userMessage: AiChatMessage = {
+        id: `AIM-${Date.now()}-u`,
+        conversationId,
+        author: "user",
+        body,
+        createdAt: sentAt,
+        status: "sent",
+      };
+
+      // The reply takes longer than the send: that is the typing indicator's window.
+      await sleep(1_100);
+
+      const answer = answerFor(body);
+      const assistantMessage: AiChatMessage = {
+        id: `AIM-${Date.now()}-a`,
+        conversationId,
+        author: "assistant",
+        body: answer.body,
+        createdAt: new Date().toISOString(),
+        status: "sent",
+        sources: answer.sources,
+      };
+
+      const conversation: AiChatConversation = {
+        id: conversationId,
+        title: existing?.title ?? titleOf(body),
+        preview: previewOf(answer.body),
+        messageCount: (existing?.messageCount ?? 0) + 2,
+        createdAt: existing?.createdAt ?? sentAt,
+        updatedAt: assistantMessage.createdAt,
+      };
+
+      threads = {
+        ...threads,
+        [conversationId]: [...(threads[conversationId] ?? []), userMessage, assistantMessage],
+      };
+      conversations = [conversation, ...conversations.filter((item) => item.id !== conversationId)];
+
+      return clone({ conversation, userMessage, assistantMessage });
+    },
+  };
+
+  return { mode: "mock", session, admin, monitor, chat };
 }

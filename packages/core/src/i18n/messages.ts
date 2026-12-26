@@ -35,6 +35,25 @@ export const en: MessageTable = {
   "common.cancel": "Cancel",
   "common.save": "Save",
   "common.demoData": "Demo data",
+  "chat.send": "Send",
+  "chat.sending": "Sending…",
+  "chat.placeholder": "Ask about your sprint, your reviews or the programme",
+  "chat.hint": "Enter sends. Shift and Enter starts a new line.",
+  "chat.newConversation": "New conversation",
+  "chat.history": "Conversations",
+  "chat.historyEmpty": "No conversations yet",
+  "chat.emptyTitle": "Ask the assistant",
+  "chat.emptyBody":
+    "It answers from your board, your reviews and the programme handbook, and shows where the answer came from.",
+  "chat.suggestions": "Start with one of these",
+  "chat.typing": "The assistant is typing",
+  "chat.you": "You",
+  "chat.sources": "Sources",
+  "chat.notSent": "Not sent",
+  "chat.errorReply":
+    "The assistant did not answer. Your message is still here, so nothing is lost.",
+  "chat.errorLoad": "We could not load this conversation.",
+  "chat.retry": "Try again",
 };
 
 export const ar: MessageTable = {
@@ -63,6 +82,23 @@ export const ar: MessageTable = {
   "common.cancel": "إلغاء",
   "common.save": "حفظ",
   "common.demoData": "بيانات تجريبية",
+  "chat.send": "إرسال",
+  "chat.sending": "جارٍ الإرسال…",
+  "chat.placeholder": "اسأل عن السبرنت أو المراجعات أو البرنامج",
+  "chat.hint": "Enter يرسل. Shift و Enter يبدأ سطرًا جديدًا.",
+  "chat.newConversation": "محادثة جديدة",
+  "chat.history": "المحادثات",
+  "chat.historyEmpty": "لا توجد محادثات بعد",
+  "chat.emptyTitle": "اسأل المساعد",
+  "chat.emptyBody": "يجيب من لوحة مهامك ومراجعاتك ودليل البرنامج، ويوضّح من أين جاء الجواب.",
+  "chat.suggestions": "ابدأ بواحد من هؤلاء",
+  "chat.typing": "المساعد يكتب",
+  "chat.you": "أنت",
+  "chat.sources": "المصادر",
+  "chat.notSent": "لم يُرسل",
+  "chat.errorReply": "لم يجب المساعد. رسالتك ما زالت هنا، لم يضع شيء.",
+  "chat.errorLoad": "لم نتمكن من تحميل هذه المحادثة.",
+  "chat.retry": "حاول مرة أخرى",
 };
 
 export const MESSAGES: Record<Locale, MessageTable> = { en, ar };

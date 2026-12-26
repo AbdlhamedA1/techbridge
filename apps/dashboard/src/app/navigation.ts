@@ -49,6 +49,7 @@ export const studentNavigation: readonly NavSection[] = [
       { label: "Programs", to: "/student/programs", icon: "book" },
       { label: "Team workspace", to: "/student/workspace/team-aurora", icon: "layout" },
       { label: "Portfolio", to: "/student/portfolio", icon: "box" },
+      { label: "AI assistant", to: "/chat", icon: "sparkles" },
     ],
   },
   {
@@ -64,6 +65,7 @@ export const mentorNavigation: readonly NavSection[] = [
     items: [
       { label: "Dashboard", to: "/mentor/dashboard", icon: "grid" },
       { label: "Tasks", to: "/mentor/tasks", icon: "table" },
+      { label: "AI assistant", to: "/chat", icon: "sparkles" },
       { label: "Teams", to: "/mentor/teams", icon: "users", soon: true },
       { label: "Evaluations", to: "/mentor/evaluations", icon: "sparkles", soon: true },
     ],
@@ -84,6 +86,7 @@ export const adminNavigation: readonly NavSection[] = [
       { label: "Program review", to: "/admin/programs", icon: "book" },
       { label: "Trust & safety", to: "/admin/trust", icon: "flag" },
       { label: "Users & audit", to: "/admin/users", icon: "table" },
+      { label: "AI assistant", to: "/chat", icon: "sparkles" },
     ],
   },
   { label: "Demo", items: [...switcher("admin"), ...designSystem] },
@@ -97,6 +100,7 @@ export const monitorNavigation: readonly NavSection[] = [
       { label: "My listing", to: "/monitor/listing", icon: "sliders" },
       { label: "Sessions", to: "/monitor/sessions", icon: "calendar" },
       { label: "Wallet", to: "/monitor/wallet", icon: "chart" },
+      { label: "AI assistant", to: "/chat", icon: "sparkles" },
     ],
   },
   { label: "Demo", items: [...switcher("monitor"), ...designSystem] },

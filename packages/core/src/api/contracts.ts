@@ -379,3 +379,71 @@ export interface PayoutRequest {
   createdAt: IsoDateString;
   updatedAt: IsoDateString;
 }
+
+/* ---------------------------------------------------------------- AI chat */
+
+/**
+ * The platform assistant is a shared element of every space, so its contracts
+ * live here with the rest of the integration surface rather than in one
+ * workspace. A conversation belongs to the signed-in user; the backend stores
+ * the turns and streams the reply, so the client only needs the shapes below.
+ */
+
+export const AI_CHAT_AUTHORS = ["user", "assistant"] as const;
+export type AiChatAuthor = (typeof AI_CHAT_AUTHORS)[number];
+
+export const AI_CHAT_MESSAGE_STATUSES = ["sent", "pending", "failed"] as const;
+export type AiChatMessageStatus = (typeof AI_CHAT_MESSAGE_STATUSES)[number];
+
+export interface AiChatMessage {
+  id: string;
+  conversationId: string;
+  author: AiChatAuthor;
+  body: string;
+  createdAt: IsoDateString;
+  status: AiChatMessageStatus;
+  /** Where an answer came from, when the assistant cites the platform. */
+  sources?: string[];
+}
+
+export interface AiChatConversation {
+  id: string;
+  title: string;
+  /** Last turn, trimmed: what the conversation list shows under the title. */
+  preview: string;
+  messageCount: number;
+  createdAt: IsoDateString;
+  updatedAt: IsoDateString;
+}
+
+export interface AiChatSuggestion {
+  id: string;
+  prompt: string;
+  hint: string;
+}
+
+/** `GET /ai/chat/bootstrap`: what the empty screen needs in one call. */
+export interface AiChatBootstrap {
+  assistantName: string;
+  assistantTagline: string;
+  conversations: AiChatConversation[];
+  suggestions: AiChatSuggestion[];
+}
+
+export interface AiChatConversationDetail {
+  conversation: AiChatConversation;
+  messages: AiChatMessage[];
+}
+
+export interface SendAiChatMessagePayload {
+  body: string;
+  /** Omitted when the visitor is starting a new conversation. */
+  conversationId?: string;
+}
+
+/** One send: the stored user turn, the reply, and the thread they belong to. */
+export interface AiChatTurn {
+  conversation: AiChatConversation;
+  userMessage: AiChatMessage;
+  assistantMessage: AiChatMessage;
+}

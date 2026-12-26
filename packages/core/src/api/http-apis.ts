@@ -4,6 +4,9 @@ import { ServiceNotConnectedError } from "../errors";
 import type {
   AdminOverview,
   AdminOverviewResponse,
+  AiChatBootstrap,
+  AiChatConversationDetail,
+  AiChatTurn,
   AuditLogPage,
   AuditLogQuery,
   CommercePolicy,
@@ -23,6 +26,7 @@ import type {
   PendingStaffEntry,
   ResolveDisputePayload,
   ReviewQualityFlag,
+  SendAiChatMessagePayload,
   SessionUser,
   StaffCvLink,
   UpdateListingPayload,
@@ -31,12 +35,13 @@ import type {
 } from "./contracts";
 import {
   adminRoutes,
+  aiChatRoutes,
   authRoutes,
   dashboardRoutes,
   disputeRoutes,
   monitorRoutes,
 } from "./routes";
-import type { AdminApi, CallOptions, MonitorApi, SessionApi, UpdateMePayload } from "./ports";
+import type { AdminApi, AiChatApi, CallOptions, MonitorApi, SessionApi, UpdateMePayload } from "./ports";
 
 /**
  * Some admin controllers pass the service result straight through and some wrap
@@ -315,6 +320,35 @@ export function createHttpMonitorApi(client: HttpClient): MonitorApi {
         { amount },
       );
       return payoutRequest;
+    },
+  };
+}
+
+export function createHttpAiChatApi(client: HttpClient): AiChatApi {
+  return {
+    bootstrap(options?: CallOptions): Promise<AiChatBootstrap> {
+      return client.get<AiChatBootstrap>(aiChatRoutes.bootstrap, { signal: options?.signal });
+    },
+
+    conversation(
+      conversationId: string,
+      options?: CallOptions,
+    ): Promise<AiChatConversationDetail> {
+      return client.get<AiChatConversationDetail>(aiChatRoutes.conversation(conversationId), {
+        signal: options?.signal,
+      });
+    },
+
+    send(
+      payload: SendAiChatMessagePayload,
+      options?: CallOptions,
+    ): Promise<AiChatTurn> {
+      // The reply is part of the response: the screen never has to poll a job.
+      return client.post<AiChatTurn>(
+        aiChatRoutes.messages,
+        { body: payload.body, conversationId: payload.conversationId },
+        { signal: options?.signal },
+      );
     },
   };
 }

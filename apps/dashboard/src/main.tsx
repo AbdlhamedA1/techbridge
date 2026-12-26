@@ -8,6 +8,7 @@ import "@techbridge/ui/styles.css";
 import "./styles/app.css";
 
 import { AdminLayout } from "./app/AdminLayout";
+import { ChatLayout } from "./app/ChatLayout";
 import { DashboardLayout } from "./app/DashboardLayout";
 import { MentorLayout } from "./app/MentorLayout";
 import { MonitorLayout } from "./app/MonitorLayout";
@@ -76,6 +77,9 @@ const MonitorSessionsPage = lazy(() =>
   import("./routes/monitor/MonitorSessionsPage").then((module) => ({
     default: module.MonitorSessionsPage,
   })),
+);
+const ChatPage = lazy(() =>
+  import("./routes/ChatPage").then((module) => ({ default: module.ChatPage })),
 );
 const MonitorWalletPage = lazy(() =>
   import("./routes/monitor/MonitorWalletPage").then((module) => ({
@@ -172,6 +176,17 @@ createRoot(container).render(
                   <Route path="/monitor/listing" element={<MonitorListingPage />} />
                   <Route path="/monitor/sessions" element={<MonitorSessionsPage />} />
                   <Route path="/monitor/wallet" element={<MonitorWalletPage />} />
+                </Route>
+
+                <Route
+                  element={
+                    <ProtectedRoute allow={["student", "mentor", "admin", "personal_monitor"]}>
+                      <ChatLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="/chat" element={<ChatPage />} />
+                  <Route path="/chat/:conversationId" element={<ChatPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />
