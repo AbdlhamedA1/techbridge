@@ -130,8 +130,14 @@ function RootRedirect() {
 function RouteFallback() {
   return (
     <div className="dash-splash" role="status" aria-live="polite">
-      <span className="dash-skeleton" style={{ width: 260 }} />
-      <p className="tb-muted tb-text-sm">Connecting to the server…</p>
+      <Card>
+        <CardTitle>Connecting to the server</CardTitle>
+        <CardMeta>
+          The service sleeps when it is idle and takes a few seconds to wake. This page carries on
+          by itself as soon as it answers.
+        </CardMeta>
+        <span className="dash-skeleton" style={{ width: 220 }} />
+      </Card>
     </div>
   );
 }

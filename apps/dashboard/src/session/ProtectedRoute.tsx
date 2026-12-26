@@ -26,8 +26,14 @@ export function ProtectedRoute({
   if (status === "checking") {
     return (
       <div className="dash-splash" role="status" aria-live="polite">
-        <span className="dash-skeleton" style={{ width: 220 }} />
-        <span className="tb-visually-hidden">Checking your session</span>
+        <Card>
+          <CardTitle>Connecting to the server</CardTitle>
+          <CardMeta>
+            Checking your session. A sleeping service can take a few seconds to answer, and this
+            page continues on its own once it does.
+          </CardMeta>
+          <span className="dash-skeleton" style={{ width: 220 }} />
+        </Card>
       </div>
     );
   }
