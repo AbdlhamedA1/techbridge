@@ -1,1 +1,0 @@
-import{f as e}from"./scenario-CS5vY-0N.js";import{t}from"./react-CMk2YzeG.js";var n=t();function r({tone:t=`neutral`,dot:r=!1,outline:i=!1,className:a,children:o}){return(0,n.jsxs)(`span`,{className:e(`tb-badge`,t!==`neutral`&&`tb-badge--${t}`,i&&`tb-badge--outline`,a),children:[r?(0,n.jsx)(`span`,{className:`tb-badge__dot`,"aria-hidden":`true`}):null,o]})}export{r as t};
