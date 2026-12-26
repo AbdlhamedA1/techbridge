@@ -477,7 +477,8 @@
   text-align: start;
   box-shadow: var(--tb-shadow-xs);
   cursor: pointer;
-  transition: border-color var(--tb-duration-fast) var(--tb-ease),
+  transition:
+    border-color var(--tb-duration-fast) var(--tb-ease),
     box-shadow var(--tb-duration-fast) var(--tb-ease);
 }
 
@@ -1609,10 +1610,15 @@
 
 .dash-select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-  background-size: 5px 5px, 5px 5px;
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
   padding-inline-end: var(--tb-space-6);
 }
@@ -2100,5 +2106,59 @@
   .chat-msg__caret,
   .chat-typing__dots span {
     animation: none;
+  }
+}
+
+/* --- topbar: one row at every width -------------------------------------- */
+
+.dash-topbar__menu {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* One row, always: menu button, search, then the account. Wrapping used to
+     push the search and the account onto their own rows and made the header
+     twice as tall as it needed to be. */
+  .dash-topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--tb-space-2);
+  }
+
+  .dash-topbar__menu {
+    display: grid;
+    flex: none;
+  }
+
+  .dash-topbar__search {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    align-items: center;
+  }
+
+  .dash-topbar__right {
+    flex: none;
+    gap: var(--tb-space-2);
+  }
+
+  .dash-user {
+    padding-inline-end: var(--tb-space-1);
+  }
+}
+
+@media (max-width: 620px) {
+  /* The field is the control here: Enter still submits, so the button goes and
+     the account keeps its room. */
+  .dash-topbar__search .tb-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* On a phone it is the badge or a usable search field. The demo marker keeps
+     its place in the drawer's Demo section and in the topbar above this width. */
+  .dash-topbar__right .tb-badge {
+    display: none;
   }
 }

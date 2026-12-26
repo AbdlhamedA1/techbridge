@@ -17,6 +17,7 @@ export type IconName =
   | "search"
   | "plus"
   | "bell"
+  | "menu"
   | "check"
   | "arrowRight"
   | "arrowUpRight"
@@ -108,6 +109,13 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" />
       <path d="M10.5 20a2 2 0 0 0 3 0" />
+    </>
+  ),
+  menu: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
     </>
   ),
   check: <path d="M4 12.5l5 5L20 6.5" />,

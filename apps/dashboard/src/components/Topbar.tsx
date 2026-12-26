@@ -7,6 +7,10 @@ export interface TopbarProps {
   role: string;
   searchPlaceholder?: string;
   searchTarget?: string;
+  /** Narrow screens: opens the navigation drawer. Hidden above the breakpoint. */
+  onMenu?: () => void;
+  menuOpen?: boolean;
+  menuLabel?: string;
 }
 
 /** Sticky bar inside the content area: search, notifications, the signed-in user. */
@@ -15,6 +19,9 @@ export function Topbar({
   role,
   searchPlaceholder = "Search programs",
   searchTarget = "/student/programs",
+  onMenu,
+  menuOpen = false,
+  menuLabel = "Open menu",
 }: TopbarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -34,6 +41,19 @@ export function Topbar({
 
   return (
     <div className="dash-topbar">
+      {onMenu ? (
+        <button
+          type="button"
+          className="dash-icon-button dash-topbar__menu"
+          aria-label={menuLabel}
+          aria-expanded={menuOpen}
+          aria-controls="tb-sidebar"
+          onClick={onMenu}
+        >
+          <Icon name="menu" size={18} />
+        </button>
+      ) : null}
+
       <form className="dash-topbar__search" onSubmit={submit} role="search">
         <Input
           id="global-search"
@@ -43,7 +63,12 @@ export function Topbar({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <Button type="submit" variant="secondary" size="sm" iconLeft={<Icon name="search" size={14} />}>
+        <Button
+          type="submit"
+          variant="secondary"
+          size="sm"
+          iconLeft={<Icon name="search" size={14} />}
+        >
           Search
         </Button>
       </form>

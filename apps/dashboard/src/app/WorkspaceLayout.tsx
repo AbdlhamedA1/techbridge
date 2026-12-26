@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   AppShell,
   Badge,
@@ -33,6 +34,35 @@ export function WorkspaceLayout({
 }: WorkspaceLayoutProps) {
   const { signOut } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  /**
+   * The navigation drawer, which only exists below the sidebar breakpoint.
+   * It closes on a navigation, on Escape, and on the scrim, and the page
+   * behind it stops scrolling while it is open.
+   */
+  const [navOpen, setNavOpen] = useState(false);
+
+  useEffect(() => {
+    setNavOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!navOpen) return;
+
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") setNavOpen(false);
+    }
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [navOpen]);
 
   function onSignOut(): void {
     void signOut().finally(() => navigate("/login", { replace: true }));
@@ -40,8 +70,19 @@ export function WorkspaceLayout({
 
   return (
     <AppShell
+      navOpen={navOpen}
+      onNavClose={() => setNavOpen(false)}
       sidebar={
         <>
+          <button
+            type="button"
+            className="tb-sidebar__close"
+            aria-label="Close menu"
+            onClick={() => setNavOpen(false)}
+          >
+            <Icon name="close" size={16} />
+          </button>
+
           <SidebarBrand mark="TB">TechBridge</SidebarBrand>
 
           <SidebarNav>
@@ -92,6 +133,8 @@ export function WorkspaceLayout({
         role={user.role}
         searchPlaceholder={searchPlaceholder}
         searchTarget={searchTarget}
+        onMenu={() => setNavOpen(true)}
+        menuOpen={navOpen}
       />
       <Outlet />
     </AppShell>

@@ -181,7 +181,8 @@ a {
   font-size: var(--tb-text-sm);
   text-align: start;
   cursor: pointer;
-  transition: background var(--tb-duration-fast) var(--tb-ease),
+  transition:
+    background var(--tb-duration-fast) var(--tb-ease),
     color var(--tb-duration-fast) var(--tb-ease);
 }
 
@@ -215,6 +216,13 @@ a {
   width: 100%;
   max-width: var(--tb-content-max);
   padding: var(--tb-space-6) var(--tb-gutter) var(--tb-space-16);
+}
+
+/* Drawer chrome for narrow screens: both are hidden until the shell drops below
+   the sidebar breakpoint, where the sidebar leaves the flow. */
+.tb-shell__scrim,
+.tb-sidebar__close {
+  display: none;
 }
 
 /* --------------------------------------------------------- 3. page header */
@@ -281,7 +289,8 @@ a {
   font-weight: var(--tb-weight-medium);
   line-height: 1;
   cursor: pointer;
-  transition: background var(--tb-duration-fast) var(--tb-ease),
+  transition:
+    background var(--tb-duration-fast) var(--tb-ease),
     border-color var(--tb-duration-fast) var(--tb-ease),
     transform var(--tb-duration-fast) var(--tb-ease);
 }
@@ -423,7 +432,8 @@ a {
 }
 
 .tb-card--interactive {
-  transition: transform var(--tb-duration) var(--tb-ease),
+  transition:
+    transform var(--tb-duration) var(--tb-ease),
     box-shadow var(--tb-duration) var(--tb-ease);
 }
 
@@ -547,7 +557,8 @@ a {
   color: var(--tb-text);
   font: inherit;
   font-size: var(--tb-text-sm);
-  transition: border-color var(--tb-duration-fast) var(--tb-ease),
+  transition:
+    border-color var(--tb-duration-fast) var(--tb-ease),
     box-shadow var(--tb-duration-fast) var(--tb-ease);
 }
 
@@ -883,7 +894,8 @@ a {
   font-size: var(--tb-text-sm);
   line-height: var(--tb-leading-normal);
   resize: vertical;
-  transition: border-color var(--tb-duration-fast) var(--tb-ease),
+  transition:
+    border-color var(--tb-duration-fast) var(--tb-ease),
     box-shadow var(--tb-duration-fast) var(--tb-ease);
 }
 
@@ -1096,47 +1108,84 @@ a {
     --tb-gutter: 1.25rem;
   }
 
-  /* Sidebar becomes a horizontally scrollable pill rail above the content:
-     same markup, no drawer state to manage, nothing hidden on mobile. */
+  /* The sidebar leaves the flow and becomes a drawer on the inline-start edge.
+     It used to turn into a horizontally scrolling pill rail here, which clipped
+     its own items and left most of the navigation behind a sideways swipe.
+     The topbar's menu button opens the drawer; the scrim, Escape or a
+     navigation closes it. */
   .tb-shell,
   .tb-shell--compact {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .tb-sidebar {
-    position: static;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--tb-space-4);
-    padding: var(--tb-space-3) var(--tb-space-4);
-    border-radius: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 60;
+    width: min(19rem, 86vw);
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    box-shadow: var(--tb-shadow-lg);
+    transition:
+      transform 220ms var(--tb-ease),
+      visibility 0s linear 220ms;
   }
 
-  .tb-sidebar__nav {
-    flex-direction: row;
-    gap: var(--tb-space-4);
+  /* The drawer always slides in from the side it is docked to. */
+  [dir="rtl"] .tb-sidebar {
+    transform: translateX(100%);
   }
 
-  .tb-sidebar__section {
-    flex-direction: row;
-    align-items: center;
+  .tb-shell--nav-open .tb-sidebar {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 220ms var(--tb-ease),
+      visibility 0s;
   }
 
-  .tb-sidebar__section-label {
-    display: none;
+  .tb-shell__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgba(17, 17, 16, 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--tb-ease);
   }
 
-  .tb-sidebar__footer {
-    margin-block-start: 0;
-    padding-block-start: 0;
-    border-block-start: 0;
+  .tb-shell--nav-open .tb-shell__scrim {
+    opacity: 1;
+    pointer-events: auto;
   }
 
-  .tb-sidebar__item {
-    white-space: nowrap;
+  .tb-sidebar__brand {
+    padding-inline-end: 2.75rem;
+  }
+
+  .tb-sidebar__close {
+    position: absolute;
+    inset-block-start: var(--tb-space-5);
+    inset-inline-end: var(--tb-space-4);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--tb-line-on-dark);
+    border-radius: var(--tb-radius-pill);
+    background: transparent;
+    color: var(--tb-sidebar-text);
+    cursor: pointer;
+  }
+
+  .tb-sidebar__close:hover {
+    background: var(--tb-sidebar-hover);
   }
 
   .tb-grid--2,
@@ -1157,6 +1206,11 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tb-sidebar,
+  .tb-shell__scrim {
+    transition: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -1551,7 +1605,11 @@ a {
   position: absolute;
   inset: 12% 14% 46% 18%;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(
+    circle at 32% 32%,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0) 70%
+  );
   filter: blur(1px);
 }
 

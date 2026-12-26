@@ -7,6 +7,16 @@ export interface AppShellProps {
   /** Icon-only rail; content area takes the extra width. */
   compact?: boolean;
   className?: string;
+  /**
+   * Narrow screens only: the sidebar leaves the flow and becomes a drawer that
+   * opens from the inline-start edge. The topbar's menu button sets this; the
+   * scrim, Escape, or any navigation closes it. Above the breakpoint the
+   * sidebar is docked and this flag changes nothing.
+   */
+  navOpen?: boolean;
+  onNavClose?: () => void;
+  navLabel?: string;
+  closeLabel?: string;
   children: ReactNode;
 }
 
@@ -15,10 +25,41 @@ export interface AppShellProps {
  * The sidebar is docked to the inline edge (left in English, right in Arabic)
  * and the content area runs to the opposite edge. No centred container.
  */
-export function AppShell({ sidebar, compact = false, className, children }: AppShellProps) {
+export function AppShell({
+  sidebar,
+  compact = false,
+  className,
+  navOpen = false,
+  onNavClose,
+  navLabel = "Navigation",
+  closeLabel = "Close menu",
+  children,
+}: AppShellProps) {
   return (
-    <div className={cx("tb-shell", compact && "tb-shell--compact", className)}>
-      <aside className="tb-sidebar">{sidebar}</aside>
+    <div
+      className={cx(
+        "tb-shell",
+        compact && "tb-shell--compact",
+        navOpen && "tb-shell--nav-open",
+        className,
+      )}
+    >
+      <aside className="tb-sidebar" id="tb-sidebar" aria-label={navLabel}>
+        {sidebar}
+      </aside>
+
+      {/* Tapping anywhere outside the drawer closes it. Hidden above the
+          breakpoint, where the sidebar is docked and there is nothing to dim. */}
+      {onNavClose ? (
+        <button
+          type="button"
+          className="tb-shell__scrim"
+          aria-label={closeLabel}
+          tabIndex={-1}
+          onClick={onNavClose}
+        />
+      ) : null}
+
       <main className="tb-main">{children}</main>
     </div>
   );
@@ -36,7 +77,11 @@ export function SidebarBrand({ mark, children }: { mark: ReactNode; children: Re
 }
 
 export function SidebarNav({ children }: { children: ReactNode }) {
-  return <nav className="tb-sidebar__nav" aria-label="Main">{children}</nav>;
+  return (
+    <nav className="tb-sidebar__nav" aria-label="Main">
+      {children}
+    </nav>
+  );
 }
 
 export function SidebarSection({ label, children }: { label: string; children: ReactNode }) {
