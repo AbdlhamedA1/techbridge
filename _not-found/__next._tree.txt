@@ -1,4 +1,4 @@
-:HL["/techbridge/_next/static/chunks/13f28y5xv1mfi.css","style"]
+:HL["/techbridge/_next/static/chunks/3qf4y2-ab1n5q.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"xs5ppduQYv2OAzrXxb1zq","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"gap0xLqnA7w7IeG9S4uPO","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
