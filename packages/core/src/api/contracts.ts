@@ -395,6 +395,21 @@ export type AiChatAuthor = (typeof AI_CHAT_AUTHORS)[number];
 export const AI_CHAT_MESSAGE_STATUSES = ["sent", "pending", "failed"] as const;
 export type AiChatMessageStatus = (typeof AI_CHAT_MESSAGE_STATUSES)[number];
 
+/**
+ * A sharper version of what the person asked, offered back to them. The
+ * platform's audience is students learning to work on a team, so a question
+ * that names the sprint, the task and the dependency is worth teaching: the
+ * card shows the rewrite and why it earns a better answer.
+ */
+export interface AiChatRefinement {
+  /** The question as it was asked. */
+  original: string;
+  /** A version that names what the answer needs to be useful. */
+  improved: string;
+  /** Why the second one gets further. One sentence. */
+  note: string;
+}
+
 export interface AiChatMessage {
   id: string;
   conversationId: string;
@@ -404,6 +419,8 @@ export interface AiChatMessage {
   status: AiChatMessageStatus;
   /** Where an answer came from, when the assistant cites the platform. */
   sources?: string[];
+  /** Set on an assistant turn that can teach a better question. */
+  refinement?: AiChatRefinement;
 }
 
 export interface AiChatConversation {

@@ -54,6 +54,18 @@ export const en: MessageTable = {
     "The assistant did not answer. Your message is still here, so nothing is lost.",
   "chat.errorLoad": "We could not load this conversation.",
   "chat.retry": "Try again",
+  "chat.phrasingTitle": "Sharper question",
+  "chat.phrasingUse": "Use this phrasing",
+  "chat.phrasingDismiss": "Keep mine",
+  "chat.followUps": "Ask next",
+  "chat.suggestion.SG-1.prompt": "What should I pick up next in the sprint?",
+  "chat.suggestion.SG-1.hint": "Reads your board and the sprint goal",
+  "chat.suggestion.SG-2.prompt": "Explain the feedback on my last pull request",
+  "chat.suggestion.SG-2.hint": "Reads the mentor review on PR #128",
+  "chat.suggestion.SG-3.prompt": "Draft a standup update for today",
+  "chat.suggestion.SG-3.hint": "Yesterday, today, blockers",
+  "chat.suggestion.SG-4.prompt": "How do certificates work?",
+  "chat.suggestion.SG-4.hint": "From the programme handbook",
 };
 
 export const ar: MessageTable = {
@@ -99,6 +111,18 @@ export const ar: MessageTable = {
   "chat.errorReply": "لم يجب المساعد. رسالتك ما زالت هنا، لم يضع شيء.",
   "chat.errorLoad": "لم نتمكن من تحميل هذه المحادثة.",
   "chat.retry": "حاول مرة أخرى",
+  "chat.phrasingTitle": "سؤال أدق",
+  "chat.phrasingUse": "استخدم الصياغة دي",
+  "chat.phrasingDismiss": "خليها زي ما هي",
+  "chat.followUps": "اسأل بعد كده",
+  "chat.suggestion.SG-1.prompt": "إيه أول حاجة أشتغل عليها في السبرنت؟",
+  "chat.suggestion.SG-1.hint": "بيقرأ لوحة مهامك وهدف السبرنت",
+  "chat.suggestion.SG-2.prompt": "اشرحلي الملاحظات على آخر pull request",
+  "chat.suggestion.SG-2.hint": "بيقرأ مراجعة المينتور على PR #128",
+  "chat.suggestion.SG-3.prompt": "اكتبلي تحديث ستاند أب للنهاردة",
+  "chat.suggestion.SG-3.hint": "أمس، النهاردة، المعوقات",
+  "chat.suggestion.SG-4.prompt": "الشهادات بتطلع إزاي؟",
+  "chat.suggestion.SG-4.hint": "من دليل البرنامج",
 };
 
 export const MESSAGES: Record<Locale, MessageTable> = { en, ar };

@@ -507,17 +507,21 @@ export function createMockApiLayer(options: MockOptions = {}): ApiLayer {
    * real assistant without pretending to be one: same shape, same latency, same
    * failure paths, and it always cites where the answer came from.
    */
-  const answerFor = (question: string): { body: string; sources: string[] } => {
+  const answerFor = (question: string): {
+    body: string;
+    sources: string[];
+    refinement?: { original: string; improved: string; note: string };
+  } => {
     const asked = question.toLowerCase();
 
-    if (asked.includes("standup") || asked.includes("stand-up")) {
+    if (asked.includes("standup") || asked.includes("stand-up") || asked.includes("ستاند")) {
       return {
         body:
           "Here is a draft you can paste into the standup form:\n\nYesterday: finished the slot picker layout and wired it to the booking contract.\nToday: validation split for the picker, then the reschedule endpoint (T-131).\nBlockers: none, but the picker is the riskiest task left before review.",
         sources: ["Sprint 04 board", "Standup · 16 Dec"],
       };
     }
-    if (asked.includes("certificate")) {
+    if (asked.includes("certificate") || asked.includes("شهاد")) {
       return {
         body:
           "A certificate is issued after the final evaluation is signed off by your mentor. It is not issued for attendance: it points at the work you shipped, so the pull requests and the portfolio item are linked from it.\n\nEach certificate carries a verification code, so an employer can check it without an account here.",
@@ -531,11 +535,17 @@ export function createMockApiLayer(options: MockOptions = {}): ApiLayer {
         sources: ["PR #128", "Mentor review · 16 Dec"],
       };
     }
-    if (asked.includes("next") || asked.includes("sprint")) {
+    if (asked.includes("next") || asked.includes("sprint") || asked.includes("سبرنت")) {
       return {
         body:
           "Two tasks are open before review: the slot picker (T-128) and the reschedule endpoint (T-131).\n\nStart with T-128. It is the only task touching both the API contract and the keyboard flow, and T-131 depends on the same contract, so finishing the picker first stops you writing the request twice.",
         sources: ["Sprint 04 board", "Sprint goal", "Task T-128"],
+        refinement: {
+          original: question.trim(),
+          improved:
+            "Which task on Sprint 04 should I start first, and what does finishing it unblock?",
+          note: "Naming the sprint and asking what the task unblocks gets an answer you can act on today.",
+        },
       };
     }
 
@@ -613,6 +623,7 @@ export function createMockApiLayer(options: MockOptions = {}): ApiLayer {
         createdAt: new Date().toISOString(),
         status: "sent",
         sources: answer.sources,
+        ...(answer.refinement ? { refinement: answer.refinement } : {}),
       };
 
       const conversation: AiChatConversation = {

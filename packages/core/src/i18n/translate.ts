@@ -33,6 +33,15 @@ export function translate(locale: Locale, key: string, vars?: MessageVars): stri
   return interpolate(text, vars);
 }
 
+/**
+ * True when a key has a string for this locale (or the default one). Used where
+ * server-supplied copy may be localised by the UI, and the server's own text is
+ * the fallback for anything the table does not know.
+ */
+export function hasMessage(locale: Locale, key: string): boolean {
+  return key in (MESSAGES[locale] ?? {}) || key in MESSAGES[DEFAULT_LOCALE];
+}
+
 export function createTranslator(locale: Locale): (key: string, vars?: MessageVars) => string {
   return (key, vars) => translate(locale, key, vars);
 }

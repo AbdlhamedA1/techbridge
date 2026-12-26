@@ -2,6 +2,9 @@
 export { AppShell, SidebarBrand, SidebarNav, SidebarSection, SidebarItem, SidebarFooter } from "./components/AppShell";
 export type { AppShellProps, SidebarItemProps } from "./components/AppShell";
 
+export { AssistantOrb } from "./components/AssistantOrb";
+export type { AssistantOrbProps, OrbSize } from "./components/AssistantOrb";
+
 export { Avatar, initials } from "./components/Avatar";
 export type { AvatarProps, AvatarSize, AvatarTone } from "./components/Avatar";
 

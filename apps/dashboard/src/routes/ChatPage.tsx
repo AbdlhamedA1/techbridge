@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import type { AiChatConversation, AiChatMessage } from "@techbridge/core";
-import { Button, Card, Icon, Notice, PageHeader } from "@techbridge/ui";
+import {
+  hasMessage,
+  type AiChatConversation,
+  type AiChatMessage,
+  type AiChatSuggestion,
+} from "@techbridge/core";
+import { AssistantOrb, Button, Card, Icon, Notice, PageHeader } from "@techbridge/ui";
 
 import { AsyncView, SkeletonCard, SkeletonLine } from "../components/AsyncView";
 import { Composer } from "../components/chat/Composer";
@@ -34,7 +39,7 @@ interface ThreadState {
  */
 export function ChatPage() {
   const api = useApi();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
   const params = useParams<{ conversationId?: string }>();
   const activeId = params.conversationId ?? null;
@@ -168,6 +173,16 @@ export function ChatPage() {
     bootstrap.state.status === "success" ? bootstrap.state.data.assistantTagline : undefined;
   const suggestions = bootstrap.state.status === "success" ? bootstrap.state.data.suggestions : [];
 
+  /**
+   * Starter prompts come from the server, but the UI knows how to say them: a
+   * known suggestion is read from the i18n table in the reader's language, and
+   * anything the table does not know keeps the server's text.
+   */
+  const suggestionCopy = (suggestion: AiChatSuggestion, field: "prompt" | "hint"): string => {
+    const key = `chat.suggestion.${suggestion.id}.${field}`;
+    return hasMessage(locale, key) ? t(key) : suggestion[field];
+  };
+
   return (
     <div className="tb-stack tb-stack--lg">
       <PageHeader
@@ -217,9 +232,7 @@ export function ChatPage() {
                 </Notice>
               ) : messages.length === 0 ? (
                 <div className="chat-empty">
-                  <span className="chat-empty__mark" aria-hidden="true">
-                    <Icon name="sparkles" size={20} />
-                  </span>
+                  <AssistantOrb size="xl" halo />
                   <h2 className="chat-empty__title">{t("chat.emptyTitle")}</h2>
                   <p className="chat-empty__body">{t("chat.emptyBody")}</p>
 
@@ -231,11 +244,15 @@ export function ChatPage() {
                           key={suggestion.id}
                           type="button"
                           className="chat-suggestion"
-                          onClick={() => void send(suggestion.prompt)}
+                          onClick={() => void send(suggestionCopy(suggestion, "prompt"))}
                           disabled={sending}
                         >
-                          <span className="chat-suggestion__prompt">{suggestion.prompt}</span>
-                          <span className="chat-suggestion__hint">{suggestion.hint}</span>
+                          <span className="chat-suggestion__prompt" dir="auto">
+                            {suggestionCopy(suggestion, "prompt")}
+                          </span>
+                          <span className="chat-suggestion__hint" dir="auto">
+                            {suggestionCopy(suggestion, "hint")}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -251,9 +268,31 @@ export function ChatPage() {
                     you: t("chat.you"),
                     sources: t("chat.sources"),
                     notSent: t("chat.notSent"),
+                    phrasing: {
+                      title: t("chat.phrasingTitle"),
+                      use: t("chat.phrasingUse"),
+                      dismiss: t("chat.phrasingDismiss"),
+                    },
                   }}
+                  onUsePhrasing={setDraft}
                 />
               )}
+
+              {messages.length > 0 && !sending ? (
+                <div className="chat-followups">
+                  <span className="tb-eyebrow chat-followups__label">{t("chat.followUps")}</span>
+                  {suggestions.slice(0, 3).map((suggestion) => (
+                    <button
+                      key={suggestion.id}
+                      type="button"
+                      className="chat-followup"
+                      onClick={() => void send(suggestionCopy(suggestion, "prompt"))}
+                    >
+                      <span dir="auto">{suggestionCopy(suggestion, "prompt")}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
 
               {sendError ? (
                 <Notice tone="danger" live="alert" icon={<Icon name="alert" size={16} />}>

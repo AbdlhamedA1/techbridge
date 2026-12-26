@@ -155,3 +155,18 @@
   /* Breakpoints (CSS vars cannot be used in @media, so rules spell them out):
      480 / 768 / 900 / 1200 / 1440. See docs in README. */
 }
+
+/* --- gradients: the assistant's soft surface ------------------------------ */
+/* The one place the palette's pastels are allowed to blend. Lilac, pink and a
+   warm cream centre — never purple and blue, and never behind body text. */
+:root {
+  --tb-grad-orb: radial-gradient(circle at 30% 24%, #f6ecff 0%, #ddc4f8 32%, #eeaecb 64%, #ffd9b8 88%, #fff4e4 100%);
+  --tb-grad-soft: linear-gradient(135deg, var(--tb-lilac-100) 0%, var(--tb-pink-100) 58%, var(--tb-cream-50) 100%);
+  --tb-grad-edge: linear-gradient(
+    135deg,
+    rgba(190, 152, 233, 0.55) 0%,
+    rgba(240, 164, 196, 0.5) 55%,
+    rgba(255, 216, 176, 0.45) 100%
+  );
+  --tb-glow-lilac: 0 18px 40px rgba(163, 106, 190, 0.22);
+}

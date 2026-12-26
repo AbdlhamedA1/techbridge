@@ -6,6 +6,7 @@ import "./styles/fonts.css";
 import "@techbridge/ui/tokens.css";
 import "@techbridge/ui/styles.css";
 import "./styles/app.css";
+import "./styles/chat-soft.css";
 
 import { AdminLayout } from "./app/AdminLayout";
 import { ChatLayout } from "./app/ChatLayout";

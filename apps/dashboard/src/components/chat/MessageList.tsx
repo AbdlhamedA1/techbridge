@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { AiChatMessage } from "@techbridge/core";
-import { Avatar, Badge, Icon, cx } from "@techbridge/ui";
+import { AssistantOrb, Avatar, Badge, Icon, cx } from "@techbridge/ui";
+
+import { PhrasingCard } from "./PhrasingCard";
 
 import { formatDateTime } from "../../lib/format";
 
@@ -11,7 +13,15 @@ export interface MessageListProps {
   pending: boolean;
   /** The newest assistant turn streams in, the way the real endpoint does. */
   streamLastReply?: boolean;
-  labels: { typing: string; you: string; sources: string; notSent: string };
+  labels: {
+    typing: string;
+    you: string;
+    sources: string;
+    notSent: string;
+    phrasing: { title: string; use: string; dismiss: string };
+  };
+  /** Writes a sharper question into the composer; the person still sends it. */
+  onUsePhrasing?: (text: string) => void;
 }
 
 /**
@@ -58,11 +68,13 @@ function Bubble({
   assistantName,
   stream,
   labels,
+  onUsePhrasing,
 }: {
   message: AiChatMessage;
   assistantName: string;
   stream: boolean;
   labels: MessageListProps["labels"];
+  onUsePhrasing?: (text: string) => void;
 }) {
   const fromUser = message.author === "user";
   const { shown, streaming } = useStreamedText(message.body, stream);
@@ -76,11 +88,11 @@ function Bubble({
         failed && "chat-msg--failed",
       )}
     >
-      <Avatar
-        name={fromUser ? labels.you : assistantName}
-        tone={fromUser ? "blue" : "lilac"}
-        size="sm"
-      />
+      {fromUser ? (
+        <Avatar name={labels.you} tone="blue" size="sm" />
+      ) : (
+        <AssistantOrb size="sm" />
+      )}
       <div className="chat-msg__body">
         <div className="chat-msg__head">
           <span className="chat-msg__who">{fromUser ? labels.you : assistantName}</span>
@@ -109,6 +121,14 @@ function Bubble({
             </span>
           </p>
         ) : null}
+
+        {message.refinement && !streaming ? (
+          <PhrasingCard
+            refinement={message.refinement}
+            labels={labels.phrasing}
+            onUse={onUsePhrasing}
+          />
+        ) : null}
       </div>
     </li>
   );
@@ -121,6 +141,7 @@ export function MessageList({
   pending,
   streamLastReply = true,
   labels,
+  onUsePhrasing,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const lastAssistantId = [...messages].reverse().find((item) => item.author === "assistant")?.id;
@@ -139,12 +160,13 @@ export function MessageList({
             assistantName={assistantName}
             stream={streamLastReply && message.id === lastAssistantId}
             labels={labels}
+            onUsePhrasing={onUsePhrasing}
           />
         ))}
 
         {pending ? (
           <li className="chat-msg chat-msg--assistant chat-msg--typing">
-            <Avatar name={assistantName} tone="lilac" size="sm" />
+            <AssistantOrb size="sm" />
             <div className="chat-msg__body">
               <div className="chat-msg__bubble chat-typing">
                 <span className="chat-typing__dots" aria-hidden="true">
