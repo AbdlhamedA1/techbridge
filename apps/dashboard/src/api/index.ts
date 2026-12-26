@@ -48,6 +48,15 @@ import {
   demoTasks,
 } from "./mock/data";
 import { delay, scenario } from "./mock/scenario";
+import { apiConfig } from "./layer";
+import {
+  httpMentorApi,
+  httpPortfolioApi,
+  httpProgramsApi,
+  httpRoadmapApi,
+  httpStudentApi,
+  httpTeamApi,
+} from "./http";
 
 /**
  * Demo implementations of the shared contracts in @techbridge/core.
@@ -73,7 +82,7 @@ function guard(): void {
   }
 }
 
-export const studentApi: StudentApi = {
+const demoStudentApi: StudentApi = {
   async overview(): Promise<StudentOverview> {
     await delay();
     guard();
@@ -92,8 +101,7 @@ export const studentApi: StudentApi = {
       meetings: scenario() === "empty" ? [] : demoMeetings,
       mentorNotes: scenario() === "empty" ? [] : demoNotes,
       aiSummary: {
-        body:
-          "You are six days into the sprint with two tasks left before review. The slot picker is the risky one: it is the only task touching both the API and the keyboard flow, and the mentor flagged the validation split yesterday. Standup at 10:00 is the place to raise it.",
+        body: "You are six days into the sprint with two tasks left before review. The slot picker is the risky one: it is the only task touching both the API and the keyboard flow, and the mentor flagged the validation split yesterday. Standup at 10:00 is the place to raise it.",
         sources: ["Sprint 04 board", "Mentor note · 16 Dec", "Task T-128"],
         generatedAt: "2026-12-17T06:40:00.000Z",
       },
@@ -127,15 +135,17 @@ export const studentApi: StudentApi = {
   },
 };
 
-export const programsApi: ProgramsApi = {
+const demoProgramsApi: ProgramsApi = {
   async list(filters: ProgramFilters): Promise<Program[]> {
     await delay();
     guard();
     if (scenario() === "empty") return [];
 
     return demoPrograms.filter((program) => {
-      const trackMatches = !filters.track || filters.track === "all" || program.track === filters.track;
-      const levelMatches = !filters.level || filters.level === "all" || program.level === filters.level;
+      const trackMatches =
+        !filters.track || filters.track === "all" || program.track === filters.track;
+      const levelMatches =
+        !filters.level || filters.level === "all" || program.level === filters.level;
       const query = filters.query?.trim().toLowerCase() ?? "";
       const queryMatches =
         query.length === 0 ||
@@ -179,7 +189,7 @@ export const programsApi: ProgramsApi = {
   },
 };
 
-export const roadmapApi: RoadmapApi = {
+const demoRoadmapApi: RoadmapApi = {
   async get(programId: string): Promise<Roadmap> {
     await delay();
     guard();
@@ -199,7 +209,7 @@ export const roadmapApi: RoadmapApi = {
   },
 };
 
-export const portfolioApi: PortfolioApi = {
+const demoPortfolioApi: PortfolioApi = {
   async get(): Promise<StudentPortfolio> {
     await delay();
     guard();
@@ -215,7 +225,7 @@ export const portfolioApi: PortfolioApi = {
  * demo refuses the same moves the real API will: no manual move to Done, no
  * move while a card is blocked, and one AI review per pull request.
  */
-export const teamApi: TeamApi = {
+const demoTeamApi: TeamApi = {
   async get(teamId: string): Promise<TeamWorkspace> {
     await delay();
     guard();
@@ -274,10 +284,16 @@ export const teamApi: TeamApi = {
       throw new ApiError("That task is not on this board.", 404);
     }
     if (column === "done") {
-      throw new ApiError("Only a merged pull request or a mentor override moves a task to Done.", 409);
+      throw new ApiError(
+        "Only a merged pull request or a mentor override moves a task to Done.",
+        409,
+      );
     }
     if (item.blocked) {
-      throw new ApiError(`${item.id} is blocked: ${item.blockedBy ?? "a dependency is open"}.`, 409);
+      throw new ApiError(
+        `${item.id} is blocked: ${item.blockedBy ?? "a dependency is open"}.`,
+        409,
+      );
     }
 
     item.column = column;
@@ -459,7 +475,7 @@ function buildMentorDashboard(): MentorDashboard {
   };
 }
 
-export const mentorApi: MentorApi = {
+const demoMentorApi: MentorApi = {
   async dashboard(): Promise<MentorDashboard> {
     await delay();
     guard();
@@ -510,3 +526,27 @@ export const mentorApi: MentorApi = {
     };
   },
 };
+
+/**
+ * Which implementation each screen talks to.
+ *
+ * `VITE_API_MODE=http` moves the whole app to the real service. The per-API
+ * variables move one API at a time, which is how these six migrate: a screen
+ * can be switched over and checked against the backend while the rest stay on
+ * fixtures. Unset means "follow VITE_API_MODE", so a build never needs both.
+ */
+function wantsHttp(name: string): boolean {
+  const env = import.meta.env as unknown as Record<string, string | undefined>;
+  const override = env[`VITE_API_${name}`]?.trim().toLowerCase();
+  if (override === "http" || override === "mock") return override === "http";
+  return apiConfig.mode === "http";
+}
+
+export const studentApi: StudentApi = wantsHttp("STUDENT") ? httpStudentApi : demoStudentApi;
+export const programsApi: ProgramsApi = wantsHttp("PROGRAMS") ? httpProgramsApi : demoProgramsApi;
+export const roadmapApi: RoadmapApi = wantsHttp("ROADMAP") ? httpRoadmapApi : demoRoadmapApi;
+export const portfolioApi: PortfolioApi = wantsHttp("PORTFOLIO")
+  ? httpPortfolioApi
+  : demoPortfolioApi;
+export const teamApi: TeamApi = wantsHttp("TEAM") ? httpTeamApi : demoTeamApi;
+export const mentorApi: MentorApi = wantsHttp("MENTOR") ? httpMentorApi : demoMentorApi;

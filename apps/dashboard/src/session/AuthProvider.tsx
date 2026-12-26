@@ -4,10 +4,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { ApiProblem, translateProblem, type Locale, type SessionUser } from "@techbridge/core";
+import {
+  ApiProblem,
+  NetworkError,
+  translateProblem,
+  type Locale,
+  type SessionUser,
+} from "@techbridge/core";
 
 import { useApi } from "./ApiProvider";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -24,6 +31,27 @@ export interface SessionValue {
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
+
+/**
+ * A free-tier back end sleeps when it is idle, and the session check is the
+ * first thing the app does. A request that never reached the service is
+ * therefore retried here, quietly, before anyone is told anything: the
+ * alternative is throwing a working app's visitor at a login form they cannot
+ * submit.
+ */
+const WAKE_RETRY_SECONDS = 6;
+const WAKE_RETRY_LIMIT = 5;
+
+function isColdStart(cause: unknown): boolean {
+  if (cause instanceof NetworkError) return true;
+  // A gateway in front of a sleeping service answers 502/503/504 instead of
+  // dropping the connection, which is the common shape on a free tier.
+  if (cause instanceof ApiProblem && [502, 503, 504].includes(cause.status)) return true;
+  return (
+    cause instanceof Error &&
+    /failed to fetch|networkerror|load failed|timed? ?out|econnrefused/i.test(cause.message)
+  );
+}
 
 function describe(error: unknown, locale: Locale): string {
   if (error instanceof ApiProblem) return translateProblem(locale, error);
@@ -43,10 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const wakeAttempts = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    let wakeTimer: number | undefined;
 
     setStatus("checking");
     setError(null);
@@ -57,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setUser(sessionUser);
         setStatus("authenticated");
+        wakeAttempts.current = 0;
       })
       .catch((cause: unknown) => {
         if (!active) return;
@@ -66,12 +97,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStatus("anonymous");
           return;
         }
+        // The service may simply be asleep: keep the splash up and try again
+        // rather than sending the visitor to a login form that cannot submit.
+        if (isColdStart(cause) && wakeAttempts.current < WAKE_RETRY_LIMIT) {
+          wakeAttempts.current += 1;
+          setStatus("checking");
+          wakeTimer = window.setTimeout(() => {
+            if (active) setAttempt((current) => current + 1);
+          }, WAKE_RETRY_SECONDS * 1000);
+          return;
+        }
         setError(describe(cause, locale));
         setStatus("error");
       });
 
     return () => {
       active = false;
+      if (wakeTimer) window.clearTimeout(wakeTimer);
       controller.abort();
     };
   }, [api, attempt, locale]);

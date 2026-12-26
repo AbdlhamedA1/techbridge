@@ -8,6 +8,8 @@ import "@techbridge/ui/styles.css";
 import "./styles/app.css";
 import "./styles/chat-soft.css";
 
+import { Button, Card, CardMeta, CardTitle } from "@techbridge/ui";
+
 import { AdminLayout } from "./app/AdminLayout";
 import { ChatLayout } from "./app/ChatLayout";
 import { DashboardLayout } from "./app/DashboardLayout";
@@ -44,19 +46,25 @@ const SettingsPage = lazy(() =>
   import("./routes/SettingsPage").then((module) => ({ default: module.SettingsPage })),
 );
 const MentorDashboardPage = lazy(() =>
-  import("./routes/MentorDashboardPage").then((module) => ({ default: module.MentorDashboardPage })),
+  import("./routes/MentorDashboardPage").then((module) => ({
+    default: module.MentorDashboardPage,
+  })),
 );
 const MentorTasksPage = lazy(() =>
   import("./routes/MentorTasksPage").then((module) => ({ default: module.MentorTasksPage })),
 );
 const AdminOverviewPage = lazy(() =>
-  import("./routes/admin/AdminOverviewPage").then((module) => ({ default: module.AdminOverviewPage })),
+  import("./routes/admin/AdminOverviewPage").then((module) => ({
+    default: module.AdminOverviewPage,
+  })),
 );
 const AdminStaffPage = lazy(() =>
   import("./routes/admin/AdminStaffPage").then((module) => ({ default: module.AdminStaffPage })),
 );
 const AdminProgramsPage = lazy(() =>
-  import("./routes/admin/AdminProgramsPage").then((module) => ({ default: module.AdminProgramsPage })),
+  import("./routes/admin/AdminProgramsPage").then((module) => ({
+    default: module.AdminProgramsPage,
+  })),
 );
 const AdminTrustPage = lazy(() =>
   import("./routes/admin/AdminTrustPage").then((module) => ({ default: module.AdminTrustPage })),
@@ -96,8 +104,25 @@ const DesignSystemPage = import.meta.env.DEV
 
 /** "/" sends a signed-in visitor to their own workspace. */
 function RootRedirect() {
-  const { status, user } = useSession();
+  const { status, user, error, reload } = useSession();
   if (status === "checking") return <RouteFallback />;
+  // A service that cannot be reached is not a visitor who is not signed in:
+  // sending them to the login form would hand them a form that cannot submit.
+  if (status === "error") {
+    return (
+      <div className="dash-splash">
+        <Card>
+          <CardTitle>The server is not answering</CardTitle>
+          <CardMeta>{error ?? "The service did not answer."}</CardMeta>
+          <div className="tb-row tb-mt-2">
+            <Button size="sm" variant="secondary" onClick={reload}>
+              Try again
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={homeForRole(user.role)} replace />;
 }
@@ -106,7 +131,7 @@ function RouteFallback() {
   return (
     <div className="dash-splash" role="status" aria-live="polite">
       <span className="dash-skeleton" style={{ width: 260 }} />
-      <span className="tb-visually-hidden">Loading</span>
+      <p className="tb-muted tb-text-sm">Connecting to the server…</p>
     </div>
   );
 }
@@ -138,7 +163,9 @@ createRoot(container).render(
                   <Route path="/student/workspace/:teamId" element={<TeamWorkspacePage />} />
                   <Route path="/student/portfolio" element={<PortfolioPage />} />
                   <Route path="/student/settings" element={<SettingsPage />} />
-                  {DesignSystemPage ? <Route path="/design" element={<DesignSystemPage />} /> : null}
+                  {DesignSystemPage ? (
+                    <Route path="/design" element={<DesignSystemPage />} />
+                  ) : null}
                 </Route>
 
                 <Route
